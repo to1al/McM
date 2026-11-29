@@ -1,0 +1,6 @@
+# Reference program: licence does not allow redistribution
+macmahon-3.10/
+# Build output (node tools/build.js)
+dist/
+# Local Claude settings
+.claude/settings.local.json

@@ -1,0 +1,110 @@
+// tools/e2e-test.js: headless Chrome + Edge: a whole 5-round tournament through the real UI (pairing button, quick entry, forfeits, drag-and-drop swap, lock & re-pair, unwanted pair, standings). Run: node tools/e2e-test.js [chrome|edge].
+'use strict';
+const fs = require('fs'), path = require('path'), os = require('os');
+const { launch, exeFor, sleep } = require('./cdp');
+require('./build').build();
+
+const APP = 'file:///' + path.join(__dirname, '..', 'dist', 'macmahon.html').replace(/\\/g, '/');
+let failures = 0;
+const ok = (cond, msg) => { console.log((cond ? '  PASS ' : '  FAIL ') + msg); if (!cond) failures++; };
+const ROUNDS = 5;
+
+// Page helpers (run inside the page).
+const HELPERS = `
+  window.$ = q => document.querySelector(q);
+  window.settle = () => new Promise(r => setTimeout(r, 30));
+  window.quick = async text => { const el = $('#quick'); el.value = text; el.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true })); await settle(); };
+  window.drag = async (fromId, toId) => {
+    const a = $('[data-drag="' + fromId + '"]'), b = $('[data-drop][data-id="' + toId + '"]'), dt = new DataTransfer();
+    a.dispatchEvent(new DragEvent('dragstart', { bubbles: true, dataTransfer: dt }));
+    b.dispatchEvent(new DragEvent('dragover', { bubbles: true, cancelable: true, dataTransfer: dt }));
+    b.dispatchEvent(new DragEvent('drop', { bubbles: true, cancelable: true, dataTransfer: dt }));
+    a.dispatchEvent(new DragEvent('dragend', { bubbles: true, dataTransfer: dt }));
+    await settle();
+  };
+  window.print = () => { window.printed = (window.printed || 0) + 1; }; // no dialog in headless tests
+  window.lastRound = () => MM.app.state.rounds[MM.app.state.rounds.length - 1];
+  window.rematches = () => { const seen = new Set(); let n = 0;
+    MM.app.state.rounds.forEach(r => r.pairs.forEach(g => { const k = [g.black, g.white].sort().join('|'); if (seen.has(k)) n++; seen.add(k); })); return n; };
+  true`;
+
+async function run(name) {
+  console.log(`\n=== ${name} ===`);
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'mcm-e2e-' + name + '-'));
+  const b = await launch(name, path.join(tmp, 'profile'), { downloads: tmp });
+  const p = await b.open(APP);
+  await p(HELPERS);
+  await p.waitFor(`!!$('[data-action=sample]')`);
+  await p(`$('[data-action=sample]').click(); true`);
+  await p.waitFor(`MM.app.state && MM.app.state.players.length === 13`);
+  await p(`MM.app.do('setMeta', { field: 'rounds', value: ${ROUNDS} }); true`);
+
+  // Unwanted pair through the Players card: the two strongest players (they would otherwise meet).
+  await p(`MM.app.go('players'); true`); await sleep(100);
+  const [a, c] = await p(`(() => { const s = MM.app.state, sc = MM.scoring.scores(s); return s.players.slice().sort((x, y) => sc[y.id].mms2 - sc[x.id].mms2).slice(0, 2).map(x => x.id); })()`);
+  await p(`$('#avoid-a').value = '${a}'; $('#avoid-b').value = '${c}'; $('[data-action=avoid-add]').click(); settle().then(() => true)`);
+  ok(await p(`MM.app.state.settings.avoid.length === 1`), 'unwanted pair added from the Players screen');
+
+  for (let k = 1; k <= ROUNDS; k++) {
+    await p(`MM.app.go('r${k}'); true`);
+    await p.waitFor(`!!$('[data-action=make-pairing]')`);
+    await p(`$('[data-action=make-pairing]').click(); true`);
+    await p.waitFor(`MM.app.state.rounds.length === ${k} && !!$('#quick')`);
+    if (k === 1) {
+      for (const kind of ['byBoard', 'byName', 'sheet']) await p(`$('[data-action=print-doc][data-kind=${kind}]').click(); settle().then(() => true)`);
+      ok(await p(`printed === 3 && document.querySelectorAll('#print-area tbody tr').length === 6 && document.body.classList.contains('printing')`), 'round 1: three printouts made (last: result sheet with 6 boards)');
+    }
+    if (k === 1) ok(await p(`!lastRound().pairs.some(g => [g.black, g.white].sort().join() === ['${a}', '${c}'].sort().join())`), 'round 1: the unwanted pair is not paired');
+    if (k === 2) {
+      // Drag the first board's black onto the bye: they change places, the board is recomputed.
+      const before = await p(`JSON.stringify([lastRound().pairs[0].black, lastRound().byes[0]])`);
+      const [blk, bye] = JSON.parse(before);
+      await p(`drag('${blk}', '${bye}')`);
+      ok(await p(`lastRound().byes[0] === '${blk}' && (lastRound().pairs[0].black === '${bye}' || lastRound().pairs[0].white === '${bye}')`), 'round 2: drag a player onto the bye swaps them');
+      // Lock board 1, re-pair the rest.
+      const locked = await p(`JSON.stringify([lastRound().pairs[0].black, lastRound().pairs[0].white])`);
+      await p(`var e = $('[data-action=lock][data-board="1"]'); e.checked = true; e.dispatchEvent(new Event('change', { bubbles: true })); settle().then(() => true)`);
+      await p(`$('[data-action=repair]').click(); settle().then(() => true)`);
+      ok(await p(`lastRound().pairs.some(g => JSON.stringify([g.black, g.white]) === ${JSON.stringify(locked)})`), 'round 2: lock & re-pair keeps the locked board');
+      ok(await p(`MM.model.validate(MM.app.state).length === 0 && lastRound().pairs.length === 6 && lastRound().byes.length === 1`), 'round 2: re-paired round is valid (6 boards + bye)');
+    }
+    // Results: quick entry for every board; round 3 board 1 by forfeit, board 2 from the "other…" menu.
+    const n = await p(`lastRound().pairs.length`);
+    for (let i = 1; i <= n; i++) await p(`quick('${i}${i % 2 ? 'b' : 'w'}${k === 3 && i === 1 ? '!' : ''}')`);
+    if (k === 3) {
+      await p(`var e = $('[data-action=result-more][data-board="2"]'); e.value = 'L'; e.dispatchEvent(new Event('change', { bubbles: true })); settle().then(() => true)`);
+      ok(await p(`lastRound().pairs[0].result === 'B!' && lastRound().pairs[1].result === 'L'`), 'round 3: forfeit by quick entry (1b!) and "both lose" from the menu');
+    }
+    ok(await p(`MM.round.current(MM.app.state).complete`), `round ${k}: all ${n} results entered`);
+  }
+  ok(await p(`rematches() === 0`), 'no rematch in 5 rounds');
+  await p(`MM.app.go('final'); true`); await sleep(150);
+  ok(await p(`document.querySelectorAll('.standings tbody tr').length === 13`), 'standings show 13 players');
+  ok(await p(`!!$('.standings td.tb[title*="="]')`), 'standings numbers explain themselves on hover');
+  await p(`$('[data-action=print-doc][data-kind=standings]').click(); settle().then(() => true)`);
+  ok(await p(`/Final standings/.test($('#print-area').textContent) && document.querySelectorAll('#print-area tbody tr').length === 13`), 'final standings printout');
+  ok(await p(`!document.querySelector('.banner.error')`), 'no error banner');
+
+  // EGD export: fill the header data, download, read the file back.
+  await p(`['place:Brno', 'country:CZ', 'dateFrom:2026-11-29'].forEach(x => { const [f, v] = x.split(':'); MM.app.do('setMeta', { field: f, value: v }); }); settle().then(() => true)`);
+  ok(await p(`!$('[data-action=egd-download]').disabled && !!$('pre.egd-preview')`), 'export card: download enabled, preview shown');
+  await p(`$('[data-action=egd-download]').click(); true`);
+  const file = path.join(tmp, 'Sample_Cup.h9');
+  for (let i = 0; i < 50 && !fs.existsSync(file); i++) await sleep(100);
+  ok(fs.existsSync(file), 'EGD file downloaded (' + path.basename(file) + ')');
+  if (fs.existsSync(file)) {
+    const egd = require('../tests/egd-results').parse(fs.readFileSync(file, 'latin1'));
+    ok(egd.players.length >= 12 && egd.rounds.length === ROUNDS && egd.header.PC === 'CZ,Brno', 'EGD file parses: ' + egd.players.length + ' players, ' + egd.rounds.length + ' rounds');
+  }
+  // The sample keeps its backups in the browser only (a real tournament also writes backups/ or a download).
+  ok(await p(`MM.idb.checkpoints(MM.app.state.id).then(a => a.some(c => c.reason === 'before-egd-export'))`), 'a backup checkpoint was made before the export');
+  await b.close();
+  fs.rmSync(tmp, { recursive: true, force: true });
+}
+
+(async () => {
+  const names = process.argv.slice(2).length ? process.argv.slice(2) : ['chrome', 'edge'].filter(exeFor);
+  for (const n of names) await run(n);
+  console.log(`\ne2e-test: ${failures ? failures + ' FAILED' : 'all passed'}`);
+  process.exitCode = failures ? 1 : 0;
+})().catch(e => { console.error(e); process.exit(1); });

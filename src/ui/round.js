@@ -1,0 +1,134 @@
+// ui/round.js: Round screen: "Make pairing", boards with handicap, warnings and "why this pairing?", results by click / keyboard ("12b", "12w!") incl. forfeits, drag-and-drop swap, lock & re-pair, progress, print, remove pairing. Exports: MM.screens.round(state, k).
+(function () {
+  'use strict';
+  var MM = globalThis.MM = globalThis.MM || {};
+  var t = function (k, p) { return MM.i18n.t(k, p); };
+  var esc = function (s) { return MM.app.esc(s); };
+  MM.screens = MM.screens || {};
+  var confirmRemove = null; // round number awaiting the second click
+  var locks = { round: 0, boards: [] }; // lock & re-pair: ticked boards of the last round (not stored)
+
+  var nameOf = function (p) { return esc((p.last + ' ' + p.first).trim()); };
+  var SPECIAL = ['B!', 'W!', 'L', 'V']; // forfeits, both lose, both win: chosen from the small menu
+
+  function unpaired(s, k) {
+    var cur = MM.round.current(s), plays = MM.round.participants(s, k), out = s.players.filter(function (p) { return p.skip.indexOf(k) >= 0; });
+    var h = '<h2>' + t('stepRound', { n: k }) + '</h2>';
+    if (k > cur.round + 1 || (k > 1 && !cur.complete)) return h + '<p class="muted">' + t('roundNotYet', { n: k - 1 }) + '</p>';
+    h += '<div class="card"><p>' + t('roundWhoPlays', { n: plays.length }) + (plays.length % 2 ? ' ' + t('roundOddBye') : '') + '</p>' +
+      (out.length ? '<p class="muted">' + t('roundNotPlaying') + ': ' + out.map(nameOf).join(', ') + '</p>' : '') +
+      '<p><button class="primary big" data-action="make-pairing"' + (plays.length < 2 ? ' disabled' : '') + '>' + t('makePairing', { n: k }) + '</button></p>' +
+      '<p class="muted">' + t('makePairingHelp') + '</p></div>';
+    return h;
+  }
+
+  function resultCell(g, k) {
+    var draw = '<button class="res' + (g.result === 'D' ? ' on' : '') + '" data-action="result" data-round="' + k + '" data-board="' + g.board + '" data-r="D" title="' + t('res_D') + '">=</button>';
+    var more = '<select class="res-more' + (SPECIAL.indexOf(g.result) >= 0 ? ' on' : '') + '" data-action="result-more" data-round="' + k + '" data-board="' + g.board + '" title="' + t('resMoreHelp') + '">' +
+      [''].concat(SPECIAL).map(function (r) { return '<option value="' + r + '"' + (g.result === r || (!r && SPECIAL.indexOf(g.result) < 0) ? ' selected' : '') + '>' + t(r ? 'res_' + r.replace('!', 'f') : 'resMore') + '</option>'; }).join('') + '</select>';
+    return draw + more;
+  }
+
+  // A player on a board: click = winner; draggable onto another player (or the bye) to swap, when editable.
+  function player(g, k, side, editable) {
+    var p = side === 'B' ? g.black : g.white, mms = side === 'B' ? g.mmsB : g.mmsW;
+    var won = g.result === side || g.result === side + '!' || g.result === 'V', lost = g.result && !won && g.result !== 'D';
+    var dnd = editable && g.result === null ? ' draggable="true" data-drag="' + p.id + '" data-drop="swap" data-id="' + p.id + '"' : '';
+    return '<button class="who' + (won ? ' won' : '') + (lost ? ' lost' : '') + (dnd ? ' movable' : '') + '" data-action="result" data-round="' + k + '" data-board="' + g.board + '" data-r="' + side + '" title="' + t(dnd ? 'clickWinnerDrag' : 'clickWinner') + '"' + dnd + '>' +
+      '<span class="stone ' + (side === 'B' ? 'black' : 'white') + '"></span> ' + nameOf(p) + ' <small>' + esc(p.rank) + ' · ' + mms + '</small>' +
+      (won ? ' <b>✓</b>' : '') + (won && g.result.length === 2 ? ' <small>' + t('forfeitShort') + '</small>' : '') + '</button>';
+  }
+
+  // "Why this pairing?": the pairing's cost parts in plain words.
+  function why(g) {
+    var keys = Object.keys(g.why);
+    if (!keys.length) return t('why_ideal');
+    return t('whyTitle') + '\n' + keys.map(function (c) { return '• ' + t('why_' + c, { diff: Math.abs(g.mmsB - g.mmsW) }); }).join('\n');
+  }
+
+  function info(s, g) {
+    var h = '';
+    if (g.handicap) h += '<span class="chip" title="' + esc(t('hcChipHelp', { n: g.handicap, komi: MM.handicap.komi(s.settings, g.handicap) })) + '">H' + g.handicap + '</span> ';
+    return h + g.warnings.map(function (w) { return '<span class="chip warn">' + t('bw_' + w.code, w) + '</span>'; }).join(' ');
+  }
+
+  MM.screens.round = function (s, k) {
+    if (k > s.rounds.length) return unpaired(s, k);
+    var boards = MM.round.boards(s, k), pr = MM.round.progress(s, k), r = s.rounds[k - 1], last = k === s.rounds.length;
+    var byId = {}; s.players.forEach(function (p) { byId[p.id] = p; });
+    if (locks.round !== k || !last) locks = { round: k, boards: [] };
+    var locked = function (g) { return g.result !== null || locks.boards.indexOf(g.board) >= 0; };
+    var h = '<h2>' + t('stepRound', { n: k }) + ' <span class="muted">' + t('resultsProgress', { done: pr.done, total: pr.total }) + '</span></h2>' +
+      '<div class="progress"><div style="width:' + (pr.total ? 100 * pr.done / pr.total : 0) + '%"></div></div>';
+    h += '<div class="toolbar no-print"><label>' + t('quickEntry') + ' <input id="quick" size="6" placeholder="12b" data-enter="quick-result" autocomplete="off"></label>' +
+      '<span class="muted">' + t('quickHelp') + '</span><span class="spacer"></span>' +
+      '<span class="lbl">' + t('printLabel') + '</span>' + ['byBoard', 'byName', 'sheet'].map(function (kind) {
+        return '<button data-action="print-doc" data-kind="' + kind + '" data-round="' + k + '" title="' + t('printHelp_' + kind) + '">' + t('print_' + kind) + '</button>';
+      }).join('') + '</div>';
+    h += '<div class="table-wrap"><table class="grid boards"><thead><tr>' + (last ? '<th class="no-print" title="' + t('lockHelp') + '">🔒</th>' : '') +
+      '<th>' + t('board') + '</th><th>' + t('black') + '</th><th></th><th>' + t('white') + '</th><th></th></tr></thead><tbody>' +
+      boards.map(function (g) {
+        var lock = last ? '<td class="no-print"><input type="checkbox" data-action="lock" data-board="' + g.board + '"' + (locked(g) ? ' checked' : '') + (g.result !== null ? ' disabled title="' + t('lockedResult') + '"' : ' title="' + t('lockHelp') + '"') + '></td>' : '';
+        return '<tr class="' + (g.result ? 'done' : 'missing') + '">' + lock + '<td class="bd" title="' + esc(why(g)) + '">' + g.board + '</td><td>' + player(g, k, 'B', last) + '</td><td class="no-print">' + resultCell(g, k) + '</td><td>' + player(g, k, 'W', last) + '</td><td>' + info(s, g) + '</td></tr>';
+      }).join('') + '</tbody></table></div>';
+    if (r.byes.length) h += '<p>' + t('bye') + ': ' + r.byes.map(function (id) {
+      return last ? '<span class="chip movable" draggable="true" data-drag="' + id + '" data-drop="swap" data-id="' + id + '">' + nameOf(byId[id]) + '</span>' : nameOf(byId[id]);
+    }).join(', ') + '</p>';
+    if (last) {
+      var free = boards.filter(function (g) { return !locked(g); }).length;
+      h += '<p class="muted no-print">' + t('swapHelp') + '</p><p class="no-print"><button data-action="repair"' + (free < 2 && !r.byes.length ? ' disabled' : '') + '>' + t('repairButton', { n: free }) + '</button> <span class="muted">' + t('repairHelp') + '</span></p>';
+      h += '<p class="no-print">' + (confirmRemove === k
+        ? '<button class="danger" data-action="remove-pairing">' + t('removePairingConfirm', { n: pr.done }) + '</button> <button data-action="cancel-remove">' + t('cancel') + '</button>'
+        : '<button data-action="remove-pairing">' + t('removePairing') + '</button>') + '</p>';
+    }
+    return h;
+  };
+
+  var on = function (n, f) { MM.app.on(n, f); };
+  var round = function () { return +MM.app.step.slice(1); };
+  on('make-pairing', function () {
+    var payload;
+    try { payload = MM.round.make(MM.app.state); } catch (e) { MM.app.notify(e.message, 'warn'); return; }
+    MM.app.do('addRound', payload);
+  });
+  on('result', function (el) {
+    var k = +el.dataset.round, b = +el.dataset.board, cur = MM.app.state.rounds[k - 1].pairs[b - 1].result;
+    MM.app.do('setResult', { round: k, board: b, result: cur === el.dataset.r ? null : el.dataset.r }); // click again = clear
+  });
+  on('result-more', function (el) {
+    var k = +el.dataset.round, b = +el.dataset.board, cur = MM.app.state.rounds[k - 1].pairs[b - 1].result;
+    if (!el.value && SPECIAL.indexOf(cur) < 0) return;
+    MM.app.do('setResult', { round: k, board: b, result: el.value || null });
+  });
+  on('quick-result', function (el) {
+    var m = el.value.trim().toLowerCase().match(/^(\d+)\s*([bw=x-])(!?)$/);
+    if (!m || (m[3] && 'bw'.indexOf(m[2]) < 0)) { MM.app.notify(t('quickBad'), 'warn'); return; }
+    var map = { b: 'B', w: 'W', '=': 'D', x: null, '-': null }, res = map[m[2]];
+    if (res && m[3]) res += '!';
+    var ok = MM.app.do('setResult', { round: round(), board: +m[1], result: res });
+    if (ok.ok) { el.value = ''; document.getElementById('quick').focus(); }
+  });
+  on('swap', function (el, id) {
+    if (id !== el.dataset.id) MM.app.do('swapPlayers', { round: round(), a: id, b: el.dataset.id });
+  });
+  on('lock', function (el) {
+    var b = +el.dataset.board;
+    locks.boards = locks.boards.filter(function (x) { return x !== b; });
+    if (el.checked) locks.boards.push(b);
+    MM.app.render();
+  });
+  on('repair', function () {
+    var s = MM.app.state, keep = s.rounds[s.rounds.length - 1].pairs.filter(function (g) { return g.result !== null || locks.boards.indexOf(g.board) >= 0; }).map(function (g) { return g.board; });
+    var payload;
+    try { payload = MM.round.remake(s, keep); } catch (e) { MM.app.notify(e.message, 'warn'); return; }
+    locks = { round: 0, boards: [] }; // boards are renumbered
+    if (MM.app.do('replaceRound', payload).ok) MM.app.notify(t('repaired', { n: keep.length }), 'info');
+  });
+  on('remove-pairing', function () {
+    var k = MM.app.state.rounds.length;
+    if (confirmRemove !== k) { confirmRemove = k; MM.app.render(); return; }
+    confirmRemove = null;
+    MM.app.do('removeLastRound'); // a checkpoint of the old state is written first (core/actions.js)
+  });
+  on('cancel-remove', function () { confirmRemove = null; MM.app.render(); });
+})();

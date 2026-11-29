@@ -1,0 +1,150 @@
+// core/actions.js: pure state changes behind MM.app.do(name, payload). Exports: MM.actions.{apply(state, name, payload) → newState, checkpoint(name, prev, next) → ?{when, reason}, names}.
+(function () {
+  'use strict';
+  var MM = globalThis.MM = globalThis.MM || {};
+
+  var clone = function (s) { return JSON.parse(JSON.stringify(s)); };
+  var fail = function (msg) { var e = new Error(msg); e.userError = true; throw e; };
+  var PLAYER_FIELDS = ['first', 'last', 'rank', 'club', 'country', 'egd'];
+  var OTHER_FIELDS = ['rating', 'preliminary', 'mmsAdjust'];
+  var META_FIELDS = ['name', 'place', 'country', 'dateFrom', 'dateTo', 'rounds'];
+
+  function inAnyRound(s, id) {
+    return s.rounds.some(function (r) {
+      return r.byes.indexOf(id) >= 0 || r.pairs.some(function (p) { return p.black === id || p.white === id; });
+    });
+  }
+  function roundDone(r) { return r.pairs.length > 0 && r.pairs.every(function (p) { return p.result !== null; }); }
+
+  // Each handler mutates its own clone `s`; the caller's state is never touched.
+  var H = {
+    setMeta: function (s, a) {
+      if (META_FIELDS.indexOf(a.field) < 0) fail('unknown field ' + a.field);
+      s.meta[a.field] = a.value;
+    },
+    addPlayer: function (s, a) {
+      s.players.push(MM.model.newPlayer(MM.model.nextPlayerId(s), a));
+    },
+    editPlayer: function (s, a) {
+      var p = s.players.find(function (x) { return x.id === a.id; });
+      if (!p) fail('no player ' + a.id);
+      if (PLAYER_FIELDS.indexOf(a.field) >= 0) p[a.field] = String(a.value).trim();
+      else if (OTHER_FIELDS.indexOf(a.field) >= 0) p[a.field] = a.value; // types checked by MM.model.validate
+      else fail('unknown field ' + a.field);
+    },
+    /** Several players at once (registration import): one action, one undo step. */
+    addPlayers: function (s, a) {
+      (a.players || []).forEach(function (f) { s.players.push(MM.model.newPlayer(MM.model.nextPlayerId(s), f)); });
+    },
+    /** Withdrawal: the player skips every round not paired yet (their games so far stay). */
+    withdraw: function (s, a) {
+      var p = s.players.find(function (x) { return x.id === a.id; });
+      if (!p) fail('no player ' + a.id);
+      for (var k = s.rounds.length + 1; k <= s.meta.rounds; k++) if (p.skip.indexOf(k) < 0) p.skip.push(k);
+      p.skip.sort(function (x, y) { return x - y; });
+    },
+    /** Rounds a player will not play. Rounds already paired can't change here (edit the pairing). */
+    setSkip: function (s, a) {
+      var p = s.players.find(function (x) { return x.id === a.id; });
+      if (!p) fail('no player ' + a.id);
+      if (a.round <= s.rounds.length) fail('round ' + a.round + ' is already paired');
+      p.skip = p.skip.filter(function (r) { return r !== a.round; });
+      if (a.skip) p.skip.push(a.round);
+      p.skip.sort(function (x, y) { return x - y; });
+    },
+    /** field: a key of settings, or 'time.<key>'. */
+    setSetting: function (s, a) {
+      var path = String(a.field).split('.'), o = s.settings;
+      if (path.length > 2 || !(path[0] in o) || (path.length === 2 && !(o[path[0]] && path[1] in o[path[0]]))) fail('unknown setting ' + a.field);
+      if (path.length === 2) o[path[0]][path[1]] = a.value; else o[path[0]] = a.value;
+    },
+    applyPreset: function (s, a) {
+      var pr = MM.model.PRESETS[a.name];
+      if (!pr) fail('unknown preset ' + a.name);
+      if (s.rounds.length > pr.rounds) fail('more rounds already paired than the preset has');
+      s.meta.rounds = pr.rounds;
+      Object.keys(pr.settings).forEach(function (k) { s.settings[k] = JSON.parse(JSON.stringify(pr.settings[k])); });
+    },
+    removePlayer: function (s, a) {
+      if (inAnyRound(s, a.id)) fail('player has games; withdraw instead');
+      s.players = s.players.filter(function (x) { return x.id !== a.id; });
+      s.settings.avoid = s.settings.avoid.filter(function (x) { return x.indexOf(a.id) < 0; });
+    },
+    // pairs: [[blackId, whiteId, handicap?], …]; the pairing (core/round.js) produces them.
+    addRound: function (s, a) {
+      s.rounds.push({
+        pairs: (a.pairs || []).map(function (p, i) { return { board: i + 1, black: p[0], white: p[1], result: null, handicap: p[2] || 0 }; }),
+        byes: (a.byes || []).slice()
+      });
+    },
+    /** Lock & re-pair (payload from MM.round.remake): pairs [[black, white, handicap, result]] replace the last round. */
+    replaceRound: function (s, a) {
+      if (a.round !== s.rounds.length) fail('only the last round can be re-paired');
+      s.rounds[a.round - 1] = {
+        pairs: a.pairs.map(function (p, i) { return { board: i + 1, black: p[0], white: p[1], result: p[3] == null ? null : p[3], handicap: p[2] || 0 }; }),
+        byes: (a.byes || []).slice()
+      };
+    },
+    /**
+     * Swap two players {round, a, b} (ids): between boards, with the bye, or black ↔ white on one board.
+     * Boards with a result are refused. Handicap (and colours, with handicap) of changed boards are recomputed.
+     */
+    swapPlayers: function (s, a) {
+      var r = s.rounds[a.round - 1];
+      if (!r) fail('no round ' + a.round);
+      if (a.a === a.b) return;
+      var where = function (id) {
+        for (var i = 0; i < r.pairs.length; i++) {
+          if (r.pairs[i].black === id) return { g: r.pairs[i], side: 'black' };
+          if (r.pairs[i].white === id) return { g: r.pairs[i], side: 'white' };
+        }
+        var b = r.byes.indexOf(id);
+        if (b < 0) fail('player ' + id + ' is not in round ' + a.round);
+        return { bye: b };
+      };
+      var x = where(a.a), y = where(a.b);
+      if ((x.g && x.g.result !== null) || (y.g && y.g.result !== null)) fail('clear the result before moving a player');
+      var put = function (pos, id) { if (pos.g) pos.g[pos.side] = id; else r.byes[pos.bye] = id; };
+      put(x, a.b); put(y, a.a);
+      if (x.g && x.g !== y.g) MM.round.fixBoard(s, a.round, x.g);
+      if (y.g && y.g !== x.g) MM.round.fixBoard(s, a.round, y.g);
+    },
+    /** Unwanted pairing {a, b, on} (family members, same household): the pairing avoids it like a rematch. */
+    setAvoid: function (s, a) {
+      if (a.a === a.b) fail('choose two different players');
+      s.settings.avoid = s.settings.avoid.filter(function (x) { return !(x.indexOf(a.a) >= 0 && x.indexOf(a.b) >= 0); });
+      if (a.on) s.settings.avoid.push([a.a, a.b]);
+    },
+    removeLastRound: function (s) {
+      if (!s.rounds.length) fail('no round to remove');
+      s.rounds.pop();
+    },
+    setResult: function (s, a) {
+      var r = s.rounds[a.round - 1];
+      var p = r && r.pairs[a.board - 1];
+      if (!p) fail('no board ' + a.board + ' in round ' + a.round);
+      p.result = a.result;
+    }
+  };
+
+  function apply(state, name, payload) {
+    if (!H[name]) fail('unknown action ' + name);
+    var s = clone(state);
+    H[name](s, payload || {});
+    return s;
+  }
+
+  /** Which checkpoint (L3 backup) an action needs: 'before' = back up the old state first. */
+  function checkpoint(name, prev, next) {
+    if (name === 'addRound') return { when: 'after', reason: 'pairing-r' + next.rounds.length };
+    if (name === 'removeLastRound') return { when: 'before', reason: 'before-remove-r' + prev.rounds.length };
+    if (name === 'replaceRound') return { when: 'before', reason: 'before-repair-r' + prev.rounds.length };
+    if (name === 'setResult') {
+      var i = next.rounds.length - 1;
+      for (; i >= 0; i--) if (roundDone(next.rounds[i]) && !roundDone(prev.rounds[i])) return { when: 'after', reason: 'complete-r' + (i + 1) };
+    }
+    return null;
+  }
+
+  MM.actions = { apply: apply, checkpoint: checkpoint, names: Object.keys(H) };
+})();

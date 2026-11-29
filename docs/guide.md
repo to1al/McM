@@ -1,0 +1,61 @@
+# McM user guide
+
+McM runs a Go tournament (MacMahon or Swiss) on one computer, with no install and no internet:
+open `macmahon.html` in **Edge or Chrome**. The step bar at the top shows where you are; the
+highlighted button always shows the next thing to do.
+
+## Before the tournament
+
+1. **Start screen → New tournament.** Choose a folder for the tournament file. A USB stick or a
+   synced folder (OneDrive) is best: the file and its `backups/` folder are your safety net.
+   To just look around, use **Try a sample tournament** (it stays in this browser).
+2. **Setup.** Name, place + host country (2 letters, e.g. CZ), dates, number of rounds, thinking time.
+   Start from a preset (Standard MacMahon, Swiss, Club with handicap) and change what you need.
+   *Advanced settings* holds the system, bars, handicap, komi, overtime, scores for byes and missed rounds,
+   and the placement order (usually MMS → SOS → SOSOS). Every field has a short explanation.
+3. **Players.**
+   - Load the EGD player list once: download `allworld_lp.zip` from europeangodatabase.eu
+     (EGD → Download) and choose it. Update it before each tournament.
+   - Type a name or PIN in the search box; ↑↓ and Enter add a player. Players who are not in EGD:
+     type *Surname Firstname rank club* and use the last line.
+   - A go-tournaments.eu registration list: save the page (Ctrl+S) and import it; check the
+     yellow rows, untick what you don't want, then add.
+   - Fix anything in the table directly. Untick a round for a player who will miss it.
+   - *Players who must not play each other* (family): add them in the card under the table.
+
+## Each round
+
+1. **Make pairing.** The program avoids rematches, keeps scores close, separates clubs where it
+   can, and balances colours. Hover over a board number to see *why* that pairing was chosen.
+2. **Change it if needed.**
+   - Drag a player onto another player to swap them (onto the opponent = swap colours; onto the
+     bye = swap with the bye).
+   - Or tick 🔒 on the boards you like and press **Re-pair the unlocked boards**.
+   - **Remove this pairing…** throws the round away (a backup is made first).
+3. **Print:** *Pairings by board* and *Pairings by name* for the wall, *Result sheet* for the
+   referee's table.
+4. **Results.** Click the winner's name (click again to clear), or type in *Quick entry*:
+   `12b` black wins on board 12, `12w` white wins, `12=` draw, `12w!` white wins by forfeit, `12x` clears.
+   Other special results (both lose, both win) are in the small *other…* menu.
+   The progress bar shows what is missing; the next round can be paired when all results are in.
+
+Made a mistake? **Undo** (Ctrl+Z) and **Redo** (Ctrl+Y) work for every change.
+
+## At the end
+
+1. **Results & EGD** shows the live standings. Hover over a number to see how it is made up.
+   *Print standings* prints the completed rounds.
+2. **EGD export:** the checklist tells you what is missing (results, PINs, place, country, date).
+   Look at the preview, then **Download EGD file** and upload it to EGD (or send it to your
+   country's EGD administrator). Players without a real game are left out; games won by forfeit
+   are written as not played, so they are not rated.
+
+## Saving and safety
+
+- Every change is saved at once in the browser **and** in the tournament file. The header shows
+  the last save (`✓ Saved: file + browser · 14:32`). If it turns yellow, click it and follow it.
+- Backups are written to `backups/` after each pairing, each completed round, before risky changes
+  and before the EGD export.
+- To continue on another computer, open the tournament file there (Start screen → *Open tournament file…*).
+  If two copies differ, McM asks which one to keep; the other stays in the history.
+- Old MacMahon 3.x tournaments (.xml) can be opened from the Start screen as a new tournament.

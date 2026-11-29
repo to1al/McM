@@ -1,0 +1,18 @@
+McM: MacMahon pairing in the browser
+Copyright (c) 2026 the McM authors.
+
+This product includes or adapts third-party work. Each entry below is added when the
+code is actually used, with its licence notice kept in the file that uses it.
+
+- Pairgoth (https://github.com/ffrgo/pairgoth), Apache License 2.0
+  (http://www.apache.org/licenses/LICENSE-2.0).
+  * src/core/import-macmahon.js follows the MacMahon 3.9 element names and mapping of
+    Pairgoth's api-webapp/.../ext/MacMahon39.kt (itself ported from OpenGothaCustom); written anew in JS.
+  * tests/fixtures/macmahon39-sample.xml is Pairgoth's api-webapp/src/test/resources/macmahon39/
+    sample-tournament.xml, unmodified.
+  Planned further reuse: pairing weights/criteria, EGF export format.
+- edmonds-blossom 1.0.0 by Matt Krick (https://github.com/mattkrick/EdmondsBlossom), MIT License,
+  itself a port of Joris van Rantwijk's mwmatching.py (http://jorisvr.nl/maximummatching.html).
+  Ported in src/core/matching.js, which carries the full MIT notice.
+
+MacMahon 3.10 (macmahon-3.10/) is used only as a reference program. No code is copied from it.

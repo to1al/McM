@@ -1,0 +1,182 @@
+<!-- tools/storage-test.html: M0 browser test for file:// storage facts (IndexedDB, File System Access, persist, BroadcastChannel). Answers the table in docs/saving.md. -->
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>McM storage test</title>
+<style>
+  body { font: 15px/1.5 system-ui, "Segoe UI", sans-serif; max-width: 52rem; margin: 1.5rem auto; padding: 0 1rem; color: #1d1d1b; }
+  section { border: 1px solid #d9d9d4; border-radius: 8px; padding: .6rem 1rem; margin: .8rem 0; }
+  h1 { font-size: 1.3rem; } h2 { font-size: 1.05rem; margin: .3rem 0; }
+  button { font: inherit; padding: .3rem .8rem; margin: .2rem .3rem .2rem 0; cursor: pointer; }
+  .ok { color: #1f6f50; font-weight: 600; } .bad { color: #b3261e; font-weight: 600; } .note { color: #6b6b66; }
+  pre { white-space: pre-wrap; background: #f3f3f0; padding: .4rem .6rem; margin: .3rem 0; }
+  textarea { width: 100%; height: 12rem; font: 13px monospace; }
+  ol li { margin: .2rem 0; }
+</style>
+</head>
+<body>
+<h1>McM storage test (file://)</h1>
+<p class="note">Page: <code id="href"></code><br>Browser: <code id="ua"></code></p>
+<p><b>How to run (in Chrome, then in Edge):</b></p>
+<ol>
+  <li>Open <code>tools/storage-test.html</code> and <code>dist/storage-test.html</code> (two different files) in two tabs.</li>
+  <li>In each tab, click the buttons in sections 3 and 4. Section 5 needs both tabs open.</li>
+  <li>Close the browser fully, open it again, open this page again. Check sections 1 and 3.</li>
+  <li>Click <b>Copy report</b> at the bottom and paste the text back to Claude.</li>
+</ol>
+
+<section><h2>1. IndexedDB persists for file:// ?</h2><div id="idb"></div></section>
+<section><h2>2. Shared between different local HTML files?</h2><div id="share"></div></section>
+<section><h2>3. File System Access API</h2>
+  <div id="fsaSupport"></div>
+  <button id="pickFile">Pick a save file (showSaveFilePicker)</button>
+  <button id="pickDir">Pick a folder (showDirectoryPicker)</button>
+  <button id="reuse">Use the stored handles (after reload / restart)</button>
+  <div id="fsa"></div>
+</section>
+<section><h2>4. navigator.storage.persist()</h2><button id="persist">Request persistent storage</button><div id="pers"></div></section>
+<section><h2>5. BroadcastChannel between two file:// tabs</h2><button id="ping">Send ping</button><div id="bc"></div></section>
+
+<h2>Report</h2>
+<button id="copy">Copy report</button>
+<textarea id="report" readonly></textarea>
+
+<script>
+'use strict';
+var results = {};
+var $ = function (id) { return document.getElementById(id); };
+function show(id, ok, text) {
+  var cls = ok === true ? 'ok' : ok === false ? 'bad' : 'note';
+  $(id).insertAdjacentHTML('beforeend', '<pre class="' + cls + '">' + text.replace(/</g, '&lt;') + '</pre>');
+  results[id] = (results[id] ? results[id] + ' | ' : '') + (ok === true ? 'YES ' : ok === false ? 'NO ' : '') + text;
+  report();
+}
+function report() {
+  var lines = ['McM storage test', 'page: ' + location.href, 'ua: ' + navigator.userAgent, 'time: ' + new Date().toISOString()];
+  for (var k in results) lines.push(k + ': ' + results[k]);
+  $('report').value = lines.join('\n');
+}
+$('href').textContent = location.href;
+$('ua').textContent = navigator.userAgent;
+report();
+
+// ---------- IndexedDB helpers ----------
+function openDb() {
+  return new Promise(function (res, rej) {
+    var r = indexedDB.open('mcm-storage-test', 1);
+    r.onupgradeneeded = function () { r.result.createObjectStore('visits'); r.result.createObjectStore('handles'); };
+    r.onsuccess = function () { res(r.result); };
+    r.onerror = function () { rej(r.error); };
+  });
+}
+function tx(db, store, mode, fn) {
+  return new Promise(function (res, rej) {
+    var t = db.transaction(store, mode), s = t.objectStore(store), out;
+    var req = fn(s);
+    if (req) req.onsuccess = function () { out = req.result; };
+    t.oncomplete = function () { res(out); };
+    t.onerror = function () { rej(t.error); };
+  });
+}
+function getAll(db, store) {
+  return new Promise(function (res, rej) {
+    var out = {}, c = db.transaction(store).objectStore(store).openCursor();
+    c.onsuccess = function () { var cur = c.result; if (cur) { out[cur.key] = cur.value; cur.continue(); } else res(out); };
+    c.onerror = function () { rej(c.error); };
+  });
+}
+
+// ---------- 1 + 2: visits ----------
+(async function () {
+  try {
+    var db = await openDb();
+    var all = await getAll(db, 'visits');
+    var mine = all[location.href];
+    if (mine) show('idb', true, 'This page was seen before: ' + mine.count + ' visit(s), first ' + mine.first + ', last ' + mine.last + '. (After a full browser restart this should still appear.)');
+    else show('idb', null, 'First visit recorded now. Reload, then restart the browser and reopen to confirm it persists.');
+    var now = new Date().toLocaleString();
+    await tx(db, 'visits', 'readwrite', function (s) {
+      return s.put({ count: (mine ? mine.count : 0) + 1, first: mine ? mine.first : now, last: now }, location.href);
+    });
+    var others = Object.keys(all).filter(function (k) { return k !== location.href; });
+    if (others.length) show('share', true, 'This page sees data written by other file(s): ' + others.join(', '));
+    else show('share', null, 'No other file seen yet. Open the other copy, then reload this tab. If still none: NOT shared (each file:// page has its own storage).');
+  } catch (e) { show('idb', false, 'IndexedDB error: ' + e); }
+})();
+
+// ---------- 3: File System Access ----------
+var hasSave = 'showSaveFilePicker' in window, hasDir = 'showDirectoryPicker' in window;
+show('fsaSupport', hasSave && hasDir, 'showSaveFilePicker: ' + hasSave + ', showDirectoryPicker: ' + hasDir);
+
+async function writeText(fileHandle, text) {
+  var w = await fileHandle.createWritable();
+  await w.write(text); await w.close();
+}
+async function storeHandle(key, h) { var db = await openDb(); await tx(db, 'handles', 'readwrite', function (s) { return s.put(h, key); }); }
+
+$('pickFile').onclick = async function () {
+  try {
+    var h = await showSaveFilePicker({ suggestedName: 'mcm-test.mcm.json', types: [{ description: 'McM test', accept: { 'application/json': ['.json'] } }] });
+    await writeText(h, JSON.stringify({ test: 'McM', at: new Date().toISOString() }));
+    await storeHandle('file', h);
+    show('fsa', true, 'Save file picked and written: ' + h.name + '; handle stored in IndexedDB.');
+  } catch (e) { show('fsa', false, 'showSaveFilePicker failed: ' + e); }
+};
+$('pickDir').onclick = async function () {
+  try {
+    var d = await showDirectoryPicker({ mode: 'readwrite' });
+    var f = await d.getFileHandle('mcm-checkpoint-test.json', { create: true });
+    await writeText(f, JSON.stringify({ checkpoint: true, at: new Date().toISOString() }));
+    await storeHandle('dir', d);
+    show('fsa', true, 'Folder picked, file mcm-checkpoint-test.json written in ' + d.name + '; handle stored.');
+  } catch (e) { show('fsa', false, 'showDirectoryPicker failed: ' + e); }
+};
+$('reuse').onclick = async function () {
+  try {
+    var db = await openDb(), hs = await getAll(db, 'handles');
+    if (!hs.file && !hs.dir) { show('fsa', null, 'No stored handles yet: pick a file/folder first, then reload or restart.'); return; }
+    for (var key in hs) {
+      var h = hs[key], before = await h.queryPermission({ mode: 'readwrite' });
+      var after = before === 'granted' ? before : await h.requestPermission({ mode: 'readwrite' });
+      if (after !== 'granted') { show('fsa', false, 'Stored ' + key + ' handle: permission ' + before + ' → ' + after); continue; }
+      if (key === 'file') await writeText(h, JSON.stringify({ test: 'McM', rewrittenAt: new Date().toISOString() }));
+      else await writeText(await h.getFileHandle('mcm-checkpoint-test.json', { create: true }), JSON.stringify({ rewrittenAt: new Date().toISOString() }));
+      show('fsa', true, 'Stored ' + key + ' handle works. Permission before click: ' + before + (before === 'granted' ? ' (no prompt)' : ' → granted after prompt'));
+    }
+  } catch (e) { show('fsa', false, 'Reusing stored handle failed: ' + e); }
+};
+
+// ---------- 4: persist ----------
+(async function () {
+  if (!navigator.storage || !navigator.storage.persisted) { show('pers', false, 'navigator.storage not available'); return; }
+  show('pers', null, 'persisted() at load: ' + await navigator.storage.persisted());
+})();
+$('persist').onclick = async function () {
+  try {
+    var granted = await navigator.storage.persist(), est = await navigator.storage.estimate();
+    show('pers', granted, 'persist() granted: ' + granted + '; quota ≈ ' + Math.round(est.quota / 1e6) + ' MB');
+  } catch (e) { show('pers', false, 'persist() error: ' + e); }
+};
+
+// ---------- 5: BroadcastChannel ----------
+var tabId = Math.random().toString(36).slice(2, 7), bc;
+try {
+  bc = new BroadcastChannel('mcm-storage-test');
+  bc.onmessage = function (m) {
+    show('bc', true, 'Received "' + m.data.type + '" from tab ' + m.data.tab + ' (' + m.data.href + ')');
+    if (m.data.type === 'ping') bc.postMessage({ type: 'pong', tab: tabId, href: location.href });
+  };
+  bc.postMessage({ type: 'hello', tab: tabId, href: location.href });
+  show('bc', null, 'This tab is ' + tabId + '. Open another tab with this page (same file, and also the other copy) and click Send ping.');
+} catch (e) { show('bc', false, 'BroadcastChannel error: ' + e); }
+$('ping').onclick = function () { if (bc) bc.postMessage({ type: 'ping', tab: tabId, href: location.href }); };
+
+$('copy').onclick = function () {
+  $('report').select();
+  (navigator.clipboard ? navigator.clipboard.writeText($('report').value) : Promise.reject())
+    .catch(function () { document.execCommand('copy'); });
+};
+</script>
+</body>
+</html>
