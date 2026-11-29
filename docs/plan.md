@@ -1,6 +1,6 @@
 # Plan & status
 
-Last updated: 2026-11-29 (session 4: M6, M7 done; M8 built; M9 print + guide built)
+Last updated: 2026-11-30 (session 4: M6–M9 built, MVP, git)
 
 ## Decisions (final)
 - **Build our own** zero-install, offline, single-file HTML app (not Pairgoth).
@@ -17,37 +17,22 @@ Last updated: 2026-11-29 (session 4: M6, M7 done; M8 built; M9 print + guide bui
 - Languages: EN + PL. Ranks: 40k–9d, 1p–9p (the EGD list goes down to 38k).
 - Registration: one search box over the EGD list (type-ahead, ↑↓ Enter, last line = non-EGD player);
   go-tournaments.eu saved page import with a review panel; whole import = one undo step.
+- Version control: git, local only (no remote). `macmahon-3.10/` never committed (licence).
 - **MVP** = setup, players, pairing, results, standings, EGD export, basic print. Everything else is "Later".
 
 ## Session handoff
-- Sessions 1–2: research, docs, saving design. Session 3: M0–M5 built (saving layer, matching +
-  pairing beating 3.10 on T261031D, clickable prototype, schema 3 + MacMahon XML import, registration
-  with the real EGD list and the Mikuláš go-tournaments.eu page). Details are in the milestones below,
-  saving.md and reference.md. `node tools/check.js`: 43/43 tests, 0 errors (1 allowed warning:
-  matching.js 320 lines); `tools/browser-test.js`: 29/29 in Chrome and Edge.
-- **Open questions for the user:** (1) M3 click-through feedback/approval; (2) a real MacMahon 3.10
-  .xml save (ideally T261031D) + its EGD export, to verify RESULT_MAP ("1-0" direction, UNVERIFIED)
-  and finish M4; (3) manual real-dialog tests in Chrome + Edge (storage-test section 3 + restart;
-  saving.md checklist 2, 5, 6), deferred by the user "to the end".
-- **Known problems:** none failing. EGD's own forfeit token is unknown (we write forfeits as rounds without a game). Paste-a-table
-  import not built (later).
-- Session 4: M6 done. SOS/SOSOS/MMS and the whole standings order equal MacMahon 3.10 on T261031D
-  (rules in reference.md). 46/46 tests; browser-test all passed.
-- **New open question (4):** MacMahon 3.10 places players by MMS *without* the ½ point for rounds not
-  played (it counts for pairing and SOS only). We copy that, also when absentScore is set to 1. OK?
-- Session 4 (cont.): M7 done. Schema 4 (`settings.avoid`, migration 3 → 4). 57/57 tests; browser-test and
-  the new `tools/e2e-test.js` (whole 5-round tournament through the UI) pass in Chrome + Edge.
-  Locks for "lock & re-pair" are screen state only (not saved); swaps are allowed in the last round only.
-- Session 4 (cont.): M8 built. Schema 5 (`meta.country`, migration 4 → 5). `core/egd-export.js`: our file of T261031D
-  has exactly the same players, order, games, colours, handicaps and PINs as MacMahon 3.10's. 61/61 tests; e2e
-  (incl. download) and browser-test pass in Chrome + Edge.
-- **Open question (5) for the user:** do a test upload of an exported file to EGD (then cancel) = M8's "Done when".
-  Also, if possible: how MacMahon 3.10 writes a forfeit (export one), to replace our "0+/0-" choice.
-- Session 4 (cont.): M9 built: `ui/print.js` (pairings by board / by name, result sheet, standings of completed
-  rounds; checked as PDFs), Polish checked (no English left; core error messages translated via `lang.errors`),
-  user guide in `docs/guide.md` (kept out of README to save tokens). 62/62 tests; e2e + browser-test pass.
-- **The MVP is built.** What remains is the user's: open questions 1–5 above, and a real club tournament (M9).
-- **Next session:** fix feedback from the user's answers / club tournament; otherwise "Later" items.
+- Sessions 1–3: research, docs, saving design; M0–M5 built. Session 4: M6–M9 built = **MVP complete**
+  (standings equal MacMahon 3.10 on T261031D; EGD export of T261031D identical to 3.10's; printouts; PL; `docs/guide.md`).
+  Schema 5. Project put under git (`main`, first commit 8d47e68; `macmahon-3.10/` and `dist/` ignored; core.autocrlf=false
+  so fixtures stay byte-exact). Commit after each piece of work.
+- Check: 62/62 tests, 0 errors (1 allowed warning: matching.js 320 lines); browser-test + e2e-test pass in Chrome + Edge.
+- **Open questions for the user:** (1) M3 click-through feedback; (2) a real MacMahon 3.10 .xml save + its EGD export
+  (verify RESULT_MAP "1-0" direction, finish M4); (3) manual real-dialog saving tests (saving.md checklist 2, 5, 6);
+  (4) placement by MMS *without* absence points, as 3.10 does: keep?; (5) a test upload of an exported EGD file
+  (M8 "done when") and, if possible, a 3.10 forfeit export to replace our "0+/0-" choice; plus a real club tournament (M9).
+- **Known problems:** none failing. EGD forfeit token unverified. Paste-a-table import not built.
+- **Next session: start at** fixes from the user's answers / club tournament if any; otherwise "Later": table slips,
+  then projector mode, then OpenGotha import.
 
 ## Milestones
 Each step: ✅ done when its "Done when" holds and `node tools/check.js` passes.
