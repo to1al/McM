@@ -23,7 +23,7 @@
       '<div class="search-wrap"><input id="egd-search" autocomplete="off" placeholder="' + t(i ? 'searchPlaceholder' : 'searchPlaceholderNoList') + '">' +
       '<div id="egd-hits" class="hits" hidden></div></div>' +
       '<p class="muted">' + listInfo + '</p>' +
-      '<p class="muted">' + t('searchHelp') + ' <button class="link" data-action="reg-import">' + t('regImport') + '</button></p></div>';
+      '<p class="muted">' + t('searchHelp') + ' <button class="link" data-action="reg-import">' + t('regImport') + '</button><br>' + t('regImportHow') + '</p></div>';
   }
 
   function update() {

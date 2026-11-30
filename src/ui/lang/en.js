@@ -159,6 +159,7 @@
     searchHelp: '↑↓ to choose, Enter to add. Players not in the list: the last line adds them as typed ("Surname Firstname 3k Club").',
     addAsNew: 'Add as a new player', alreadyIn: 'already registered', pinAlreadyIn: '{name} is already registered.',
     regImport: 'Import a registration list (go-tournaments.eu)…',
+    regImportHow: 'How: open the participants page of the tournament on go-tournaments.eu, press Ctrl+S and save it as a web page (.html), then import that file here.',
     regReviewTitle: 'Registration list: {file}', regReviewSummary: '{total} rows, {flagged} need a look (yellow).',
     regNoEgd: 'No EGD list loaded: nothing could be matched. Load it first for PINs and ranks.',
     regTake: 'Add', regCheck: 'Check', regAdd: 'Add {n} players', regAdded: '{n} players added. Undo removes them all.',

@@ -152,6 +152,7 @@
     searchHelp: '↑↓ wybór, Enter dodaje. Gracze spoza listy: ostatnia linia dodaje ich tak, jak wpisano ("Nazwisko Imię 3k Klub").',
     addAsNew: 'Dodaj jako nowego gracza', alreadyIn: 'już zapisany', pinAlreadyIn: '{name} jest już zapisany.',
     regImport: 'Importuj listę zgłoszeń (go-tournaments.eu)…',
+    regImportHow: 'Jak: otwórz stronę uczestników turnieju na go-tournaments.eu, naciśnij Ctrl+S i zapisz ją jako stronę internetową (.html), a potem zaimportuj ten plik tutaj.',
     regReviewTitle: 'Lista zgłoszeń: {file}', regReviewSummary: 'Wierszy: {total}, do sprawdzenia: {flagged} (żółte).',
     regNoEgd: 'Nie wczytano listy EGD: nic nie zostało dopasowane. Wczytaj ją najpierw dla PIN-ów i rang.',
     regTake: 'Dodaj', regCheck: 'Sprawdź', regAdd: 'Dodaj graczy: {n}', regAdded: 'Dodano graczy: {n}. Cofnij usuwa ich wszystkich.',
