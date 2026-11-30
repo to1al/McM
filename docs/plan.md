@@ -1,6 +1,6 @@
 # Plan & status
 
-Last updated: 2026-11-30 (session 5: top group, registration/EGD help texts)
+Last updated: 2026-12-01 (session 5: user features, publishing prep)
 
 ## Decisions (final)
 - **Build our own** zero-install, offline, single-file HTML app (not Pairgoth).
@@ -17,48 +17,44 @@ Last updated: 2026-11-30 (session 5: top group, registration/EGD help texts)
 - Languages: EN + PL. Ranks: 40k–9d, 1p–9p (the EGD list goes down to 38k).
 - Registration: one search box over the EGD list (type-ahead, ↑↓ Enter, last line = non-EGD player);
   go-tournaments.eu saved page import with a review panel; whole import = one undo step.
-- Version control: git, local only (no remote). `macmahon-3.10/` never committed (licence).
+- Version control: git (`main`). `macmahon-3.10/`, `dist/` and `tests/fixtures/private/` (real tournaments) never committed.
+- Publishing (decided 2026-12-01): **public** GitHub repo, **MIT** licence © 2026 Jaroslav Kowalczyk, "developed with the
+  assistance of Claude (Anthropic)" in About + README + NOTICE; commits rewritten to the GitHub no-reply e-mail before
+  the first push; no tournament data and no real people in git (fixtures anonymised); app shared as a Release asset.
+- App file name: `dist/McM.html` (not macmahon.html). Version 0.9.0.
+- Ordering strength = EGD rating first (`MM.rank.strength`: GoR, else 2100 + 100 × rank value), then rank: seeding,
+  bye (lowest score, then lowest strength, fewest byes first), top-group fill.
+- Top group = rank (top bar) + optional size + per-player ticks both ways; fill frozen into ticks at round 1.
+- Prizes: categories with per-category "cumulative"; non-cumulative = a player keeps only the biggest; ties shared or full.
+- No-show: replace on one board (bye/late player, or pair two no-shows' opponents); absent (½) vs penalised (0).
+- Removing a tournament from the browser always downloads a backup first.
 - **MVP** = setup, players, pairing, results, standings, EGD export, basic print. Everything else is "Later".
 
 ## Session handoff
-- Sessions 1–3: research, docs, saving design; M0–M5 built. Session 4: M6–M9 built = **MVP complete**
-  (standings equal MacMahon 3.10 on T261031D; EGD export of T261031D identical to 3.10's; printouts; PL; `docs/guide.md`).
-  Schema 5. Project put under git (`main`, first commit 8d47e68; `macmahon-3.10/` and `dist/` ignored; core.autocrlf=false
-  so fixtures stay byte-exact). Commit after each piece of work.
-- Check: 62/62 tests, 0 errors (1 allowed warning: matching.js 320 lines); browser-test + e2e-test pass in Chrome + Edge.
-- **Open questions for the user:** (1) M3 click-through feedback; (2) a real MacMahon 3.10 .xml save + its EGD export
-  (verify RESULT_MAP "1-0" direction, finish M4); (3) manual real-dialog saving tests (saving.md checklist 2, 5, 6);
-  (4) placement by MMS *without* absence points, as 3.10 does: keep?; (5) a test upload of an exported EGD file
-  (M8 "done when") and, if possible, a 3.10 forfeit export to replace our "0+/0-" choice; plus a real club tournament (M9).
-- Session 5: Players screen help (how to save the go-tournaments page, direct EGD list link); **top group** (user request):
-  "Top bar" renamed "Top group" = rank + optional size (filled by GoR, then rank) + per-player ticks both ways
-  (unticked bar-rank player starts 1 below); fill frozen into ticks when round 1 is added. Schema 6. `core/top-group.js`.
-  User: rating matters more than rank → seeding, bye choice and top-group fill order by GoR first
-  (`MM.rank.strength`: GoR, else 2100 + 100 × rank value), then rank. GoR is editable in the Players table; missing rating = 'noRating' warning + "use the estimate"
-  button (action fillRatings, one undo step).
-  Prizes (user request, modelled on prague-go-tournament.cz): `settings.prizes` {currency, list of categories: all /
-  rank band / countries (in or not in) / chosen players / points}, per-category "cumulative"; non-cumulative = biggest
-  only, passes to the next eligible player. Schema 7. `core/prizes.js`, `ui/prizes.js`; e2e covers it.
-  Ties (schema 8): `prizes.ties` 'shared' (sum of the covered places / n) | 'full'; tied places marked "3=" in the standings.
-  Non-cumulative allocation picks, step by step, the slot that pays the most per player (shares count at their share).
-  No-shows (schema 9): board "Did not come…" → replacePlayer (bye player / player not in the round) or pairNoShows
-  (two no-shows: their opponents play each other); round.noShow = penalised (0 points, EGD "0-") vs absent
-  (absentScore2), toggled under "Not playing". Rematch options marked ⚠ and listed last.
-  e2e start flake fixed (helpers injected after the start screen appears).
-  Results: score "1 : 0" in the middle, winners bold (screen + printouts; `MM.round.score`). Excel (.xlsx, own writer
-  `core/xlsx.js`, checked opening in real Excel via COM): round pairings, standings, player list. Print row moved to its
-  own line (🖨 / ⬇), player list printable. `tools/cdp.js` ev.screenshot() for looking at screens.
-  User's real tournament (27 players) has many players without rank: bye/seeding among them falls back to entry order.
-  Publishing prep: real tournament results moved to tests/fixtures/private/ (gitignored; tests skip without them,
-  tests/real.js); registration fixture anonymised + renamed registration-sample.reg.html, EGD list sample anonymised
-  (invented names, PINs 29xxxxxx). App file renamed dist/McM.html. Start screen "Remove…" = backup download, then
-  delete from browser (saving.md #9). Credits: MIT, About card, NOTICE. Not yet on GitHub (user must `gh auth login`;
-  then rewrite history: anonymise + drop private files + no-reply e-mail, push public, Release v0.9.0 with McM.html).
-  Asked but not built: "must not play each other" for chosen rounds only (user's "yes" was ambiguous); absences
-  question options (arrival after pairing is covered by replacement; points by reason partly by no-show).
-- **Known problems:** none failing. EGD forfeit token unverified. Paste-a-table import not built.
-- **Next session: start at** fixes from the user's answers / club tournament if any; otherwise "Later": table slips,
-  then projector mode, then OpenGotha import.
+- Sessions 1–4: research, docs, saving; M0–M9 = **MVP complete** (standings = MacMahon 3.10 on T261031D, EGD export identical).
+- Session 5 (user requests, all built + tested, schema 5 → 9): EGD list link + registration help; **top group**
+  (`core/top-group.js`); rating-first ordering, editable GoR, "no rating" warning + fill from rank; **prizes** + ties
+  (`core/prizes.js`, `ui/prizes.js`); **no-shows** (replacePlayer, pairNoShows, round.noShow); score "1 : 0" + bold
+  winners; **Excel** export (`core/xlsx.js`, `ui/export-xlsx.js`; opened in real Excel); print row + player-list print;
+  SOS checked on 3 more real tournaments; credits/About/LICENSE; publishing prep (private fixtures, anonymised test
+  data, McM.html, start-screen Remove… with backup).
+- Check: 82/82 tests, 0 errors (1 allowed warning: matching.js 320 lines); browser-test + e2e-test pass in Chrome + Edge.
+  Without `tests/fixtures/private/` the 8 real-tournament tests are skipped (by design).
+- **Publishing is half done:** NOT on GitHub yet. Waiting for the user to run `! gh auth login`. Then: (1) rewrite
+  history with `git filter-branch` — tree-filter = `python tests/fixtures/private/anonymise.py .` (name/PIN mapping;
+  private, holds the real names, never commit it) + delete
+  `tests/fixtures/{T261031D,T250111F,T260117M,E140727A}.egd.txt` and rename `registration-sample.reg.html`; env-filter =
+  `<id>+<login>@users.noreply.github.com`; then verify `git log -p --all | grep -i` finds no real names / gmail;
+  (2) `gh repo create McM --public --source . --push`; (3) `gh release create v0.9.0 dist/McM.html`.
+- **Open questions for the user:** (1) M3 click-through feedback; (2) a real MacMahon 3.10 .xml save + its EGD export,
+  ideally with byes/absences/handicap (finish M4, verify SODOS/handicap); (3) manual saving tests (saving.md 2, 5, 6);
+  (4) EGD test upload of an exported file (M8); (5) "must not play each other" for chosen rounds only — wanted?;
+  (6) absences: separate points for late entry vs announced absence — wanted?; (7) Chinese-style result notation
+  (B+R / 黑胜) — wanted?; (8) repo name (default `McM`).
+- **Known problems:** none failing. EGD forfeit token unverified. Paste-a-table import not built. The user's real
+  tournament has many players without rank: their seeding/bye falls back to entry order (they should enter ranks).
+- **Next session: start at** finishing the GitHub publish (steps above) once the user has logged in; then the user's
+  answers; otherwise "Later": table slips, projector mode, OpenGotha import.
 
 ## Milestones
 Each step: ✅ done when its "Done when" holds and `node tools/check.js` passes.

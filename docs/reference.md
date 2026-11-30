@@ -89,7 +89,7 @@
   open tournaments: `nlk/data/nl20xxopen.txt`, `egc/data/egc20xxopen.txt`). Some files write a bye as `0+`
   (counted as a win) instead of `0=`; some (eygc) have no colours, which our parser refuses.
 
-### Facts from a real MacMahon 3.10 export (T261031D, `tests/fixtures/T261031D.egd.txt`)
+### Facts from a real MacMahon 3.10 export (T261031D, `tests/fixtures/private/T261031D.egd.txt`, not in git)
 - `0=` is written for **both** a bye and a round not played (no separate bye token).
 - Handicap games are written `/w1`, `/b2`, … even with `HA[h9]` in the header.
 - After club come 5 numbers: MMS incl. ½ point per round not played (rounded down) · wins ·

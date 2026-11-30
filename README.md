@@ -4,7 +4,7 @@ An offline Go tournament program for MacMahon and Swiss pairing, with export of 
 European Go Database (EGD). It runs in Edge or Chrome as a single HTML file, with no install
 and no internet needed. It replaces MacMahon 3.10 (Java), with the focus on easy, guided use.
 
-> Status: **MVP built (M0–M9)** (saving, pairing, prototype, model + MacMahon import, registration, scoring + standings, full pairing + results, EGD export, printing; files not yet created are planned). Waiting: user's M3 feedback, a real MacMahon 3.10 file, a test upload of an exported EGD file, a real club tournament. See `docs/plan.md`. End each session with `/end` (`.claude/skills/end/`).
+> Status: **v0.9.0** — MVP (M0–M9) plus top group, prizes, no-shows, Excel export, credits. Publishing to GitHub in progress. Waiting: user's M3 feedback, a real MacMahon 3.10 file, an EGD test upload, a real club tournament. See `docs/plan.md`. End each session with `/end` (`.claude/skills/end/`).
 
 ---
 
