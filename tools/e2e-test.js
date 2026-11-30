@@ -57,6 +57,11 @@ async function run(name) {
     if (k === 1) {
       for (const kind of ['byBoard', 'byName', 'sheet']) await p(`$('[data-action=print-doc][data-kind=${kind}]').click(); settle().then(() => true)`);
       ok(await p(`printed === 3 && document.querySelectorAll('#print-area tbody tr').length === 6 && document.body.classList.contains('printing')`), 'round 1: three printouts made (last: result sheet with 6 boards)');
+      // Before any result the score cells are empty: the printed rows must still line up.
+      await p(`$('[data-action=print-doc][data-kind=byBoard]').click(); settle().then(() => true)`);
+      await p.media('print'); await sleep(150);
+      ok(await p(`[...document.querySelectorAll('#print-area tbody tr')].every(tr => new Set([...tr.children].map(td => Math.round(td.getBoundingClientRect().bottom))).size === 1)`), 'round 1: printed pairings (no results yet) have aligned lines');
+      await p.media(''); await sleep(50);
     }
     if (k === 1) ok(await p(`!lastRound().pairs.some(g => [g.black, g.white].sort().join() === ['${a}', '${c}'].sort().join())`), 'round 1: the unwanted pair is not paired');
     if (k === 2) {

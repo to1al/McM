@@ -53,6 +53,8 @@ async function launch(name, profile, opts = {}) {
       const { result } = await send('Page.captureScreenshot', { format: 'png' }, sessionId);
       require('fs').writeFileSync(file, Buffer.from(result.data, 'base64'));
     };
+    /** 'print' renders the page as the printer would see it ('' = back to screen). */
+    ev.media = media => send('Emulation.setEmulatedMedia', { media }, sessionId);
     ev.setFiles = async (selector, files) => {
       const { result: { root } } = await send('DOM.getDocument', {}, sessionId);
       const { result: { nodeId } } = await send('DOM.querySelector', { nodeId: root.nodeId, selector }, sessionId);
