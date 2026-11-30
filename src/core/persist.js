@@ -44,7 +44,9 @@
     // 4 → 5: host country for the EGD file.
     4: function (s) { s.meta.country = ''; s.schema = 5; return s; },
     // 5 → 6: top group size and per-player top-group ticks.
-    5: function (s) { s.settings.topGroupSize = 0; s.players.forEach(function (p) { p.topGroup = null; }); s.schema = 6; return s; }
+    5: function (s) { s.settings.topGroupSize = 0; s.players.forEach(function (p) { p.topGroup = null; }); s.schema = 6; return s; },
+    // 6 → 7: prize categories.
+    6: function (s) { s.settings.prizes = { currency: 'EUR', list: [] }; s.schema = 7; return s; }
   };
 
   /**

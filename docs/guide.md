@@ -30,6 +30,19 @@ highlighted button always shows the next thing to do.
    - Fix anything in the table directly. Untick a round for a player who will miss it.
    - *Players who must not play each other* (family): add them in the card under the table.
 
+## Prizes (optional)
+
+Setup → **Prizes** → *Add a prize category*. Each category says who can win it and the amounts for 1st, 2nd, 3rd…
+(typed as `700, 550, 450`):
+- **Overall places**: everyone. **Rank band**: e.g. 1k – 5k. **Countries**: from (or *not from*) e.g. `CN JP KR`.
+- **Chosen players**: tick who can win it (best woman, juniors, …).
+- **Points**: everyone who ends with exactly that many wins, e.g. points `6, 5, 4` with amounts `80, 50, 20`.
+- **Cumulative** ticked = paid on top of other prizes. Not ticked = a player keeps only their biggest prize, and
+  the smaller one goes to the next player in that category (e.g. a woman who is 2nd takes the 2nd-place money;
+  "best woman" goes to the next woman).
+
+The Results screen lists the winners and adds a prize column to the standings (also printed).
+
 ## Each round
 
 1. **Make pairing.** The program avoids rematches, keeps scores close, separates clubs where it

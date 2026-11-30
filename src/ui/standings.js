@@ -1,4 +1,4 @@
-// ui/standings.js: Results & EGD screen: live standings (columns from settings.tiebreak, explanations on hover), round-by-round results, EGD export card (checklist, preview, download after a backup). Exports: MM.screens.final(state), MM.screens.standingsTable(state).
+// ui/standings.js: Results & EGD screen: live standings (columns from settings.tiebreak, explanations on hover), round-by-round results, prize column + prize list (ui/prizes.js), EGD export card (checklist, preview, download after a backup). Exports: MM.screens.final(state), MM.screens.standingsTable(state).
 (function () {
   'use strict';
   var MM = globalThis.MM = globalThis.MM || {};
@@ -50,15 +50,16 @@
   function table(s) {
     var rows = MM.scoring.standings(s), numOf = {}, nameOf = {}, tb = {}, crit = s.settings.tiebreak;
     rows.forEach(function (r, i) { numOf[r.id] = i + 1; nameOf[r.id] = (r.player.last + ' ' + r.player.first).trim(); tb[r.id] = r.t; });
-    var cols = crit.indexOf('NBW') >= 0 ? crit : crit.concat(['NBW']);
+    var cols = crit.indexOf('NBW') >= 0 ? crit : crit.concat(['NBW']), prize = s.settings.prizes.list.length ? MM.prizes.award(s, rows).total : null;
     return '<div class="table-wrap"><table class="grid standings"><thead><tr><th>#</th><th>' + t('placeCol') + '</th><th>' + t('name') + '</th><th>' + t('rank') + '</th><th>' + t('club') + '</th>' +
       cols.map(function (c) { return '<th title="' + esc(t('tbHelp_' + c)) + '">' + t('tb_' + c) + '</th>'; }).join('') +
-      s.rounds.map(function (r, i) { return '<th>R' + (i + 1) + '</th>'; }).join('') + '</tr></thead><tbody>' +
+      s.rounds.map(function (r, i) { return '<th>R' + (i + 1) + '</th>'; }).join('') + (prize ? '<th>' + t('prizeAmount') + '</th>' : '') + '</tr></thead><tbody>' +
       rows.map(function (r, i) {
         var p = r.player;
         return '<tr><td class="muted">' + (i + 1) + '</td><td>' + r.place + '</td><td>' + esc((p.last + ' ' + p.first).trim()) + '</td><td>' + esc(p.rank) + '</td><td>' + esc(p.club) + '</td>' +
           cols.map(function (c) { return '<td class="tb" title="' + esc(explain(c, r, tb, numOf)) + '">' + num(r.t[c]) + '</td>'; }).join('') +
-          cells(s, r.id, numOf, nameOf).map(function (c) { return '<td class="rc">' + c + '</td>'; }).join('') + '</tr>';
+          cells(s, r.id, numOf, nameOf).map(function (c) { return '<td class="rc">' + c + '</td>'; }).join('') +
+          (prize ? '<td class="num">' + (prize[r.id] ? MM.prizesUi.money(prize[r.id], s) : '') + '</td>' : '') + '</tr>';
       }).join('') + '</tbody></table></div>';
   }
   MM.screens.standingsTable = table;
@@ -68,7 +69,7 @@
     var h = '<h2>' + t('stepFinal') + '</h2>';
     h += '<div class="toolbar no-print"><span class="muted">' + t('standingsLive') + '</span><span class="spacer"></span><button data-action="print-doc" data-kind="standings">' + t('printStandings') + '</button></div>';
     h += table(s) + '<p class="muted no-print">' + t('tbOrder', { list: crit.map(function (c) { return t('tb_' + c); }).join(' → ') }) + '</p>';
-    return h + exportCard(s);
+    return h + MM.prizesUi.results(s) + exportCard(s);
   };
 
   // Backup checkpoint first (docs/saving.md: before EGD export), then the file as ISO-8859-1 bytes (core gives ASCII).

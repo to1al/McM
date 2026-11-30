@@ -136,3 +136,8 @@ td.rc small { color: var(--muted); }
 .chip { background: #eee; }
 .card.review { border-color: var(--warn); }
 td.played { color: var(--muted); }
+
+/* Prizes (ui/prizes.js) */
+td.num { text-align: right; white-space: nowrap; }
+details.pick summary { cursor: pointer; }
+.pick-list { max-height: 14em; overflow: auto; display: grid; gap: .1em; padding: .3em 0; }

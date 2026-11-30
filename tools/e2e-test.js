@@ -85,6 +85,22 @@ async function run(name) {
   ok(await p(`/Final standings/.test($('#print-area').textContent) && document.querySelectorAll('#print-area tbody tr').length === 13`), 'final standings printout');
   ok(await p(`!document.querySelector('.banner.error')`), 'no error banner');
 
+  // Prizes through the Setup card: places 100, 50 (not cumulative) + "chosen players" 30 for the 1st and 3rd: the winner keeps 100, so the 3rd gets it.
+  await p(`MM.app.go('setup'); true`); await sleep(100);
+  await p(`$('[data-action=prize-add]').click(); settle().then(() => $('[data-action=prize-add]').click()).then(settle).then(() => true)`);
+  const setP = (i, field, v) => p(`var e = $('[data-action=prize-set][data-i="${i}"][data-field="${field}"]'); e.value = ${JSON.stringify(v)}; e.dispatchEvent(new Event('change', { bubbles: true })); settle().then(() => true)`);
+  await setP(0, 'amounts', '100, 50');
+  await setP(1, 'who', 'players');
+  await setP(1, 'amounts', '30');
+  const [first, third] = await p(`MM.scoring.standings(MM.app.state).filter((r, i) => i === 0 || i === 2).map(r => r.id)`);
+  for (const id of [first, third]) await p(`var e = $('[data-action=prize-player][data-i="1"][data-id="${id}"]'); e.checked = true; e.dispatchEvent(new Event('change', { bubbles: true })); settle().then(() => true)`);
+  ok(await p(`!!$('details.pick[open]')`), 'prizes: the chosen-players list stays open while ticking');
+  await p(`MM.app.go('final'); true`); await sleep(150);
+  const prizeRows = await p(`[...document.querySelectorAll('.card h3')].find(h => h.textContent === 'Prizes').parentNode.querySelectorAll('tbody tr').length`);
+  const res = await p(`JSON.stringify(MM.prizes.award(MM.app.state).awards.map(a => [a.cat, a.amount, a.id === '${first}' ? 1 : a.id === '${third}' ? 3 : 0]))`);
+  ok(prizeRows === 3 && res === JSON.stringify([[0, 100, 1], [0, 50, 0], [1, 30, 3]]), 'prizes: list on the Results screen; the winner keeps only the bigger prize (' + res + ')');
+  ok(await p(`/100 EUR/.test($('.standings tbody tr').textContent)`), 'prizes: amount shown in the standings');
+
   // EGD export: fill the header data, download, read the file back.
   await p(`['place:Brno', 'country:CZ', 'dateFrom:2026-11-29'].forEach(x => { const [f, v] = x.split(':'); MM.app.do('setMeta', { field: f, value: v }); }); settle().then(() => true)`);
   ok(await p(`!$('[data-action=egd-download]').disabled && !!$('pre.egd-preview')`), 'export card: download enabled, preview shown');

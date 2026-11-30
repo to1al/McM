@@ -33,7 +33,20 @@
    *           basic minutes; overtime 'japanese' | 'canadian' | 'fischer' | 'absolute' (EGD class, M8)
    * @property {number} absentScore2  MMS for a round not played, in half points (1 = ½)
    * @property {number} byeScore2     MMS for a bye, in half points
+   * @property {{currency:string, list:PrizeCategory[]}} prizes  prize categories (core/prizes.js)
    * @property {string[][]} avoid     unwanted pairings [[idA, idB], …] (family, same household); the pairing avoids them like rematches
+   *
+   * @typedef {Object} PrizeCategory  (all fields always present; core/prizes.js newCategory)
+   * @property {string} name
+   * @property {string} who      'all' | 'ranks' | 'countries' | 'players' | 'wins'
+   * @property {number[]} amounts  per position (1st, 2nd, …), or per entry of `wins`
+   * @property {boolean} cumulative  paid on top of other prizes; false = a player keeps only the biggest
+   * @property {string} from     ranks: band limits ('' = open)
+   * @property {string} to
+   * @property {string[]} countries  countries: 2-letter codes; exclude = "not from these"
+   * @property {boolean} exclude
+   * @property {string[]} players  players: ids of the eligible players
+   * @property {number[]} wins     wins: points (NBW) that win amounts[i]
    *
    * @typedef {Object} Handicap
    * @property {boolean} on
@@ -67,7 +80,7 @@
    * @property {?string} result  one of RESULTS
    * @property {number} handicap  stones (0 = even game; komi then from settings)
    */
-  var SCHEMA = 6;
+  var SCHEMA = 7;
   // null = not played yet; B / W = winner; D = draw (jigo); B! / W! = win by forfeit; L = both lose; V = both win.
   var RESULTS = [null, 'B', 'W', 'D', 'B!', 'W!', 'L', 'V'];
   // MMS = MacMahon score, NBW = number of wins, SOS/SOSOS/SODOS = tie-breakers (core/scoring.js, M6).
@@ -78,6 +91,7 @@
     system: 'macmahon', topBar: '', topGroupSize: 0, bottomBar: '20k', handicap: HC_OFF, tiebreak: ['MMS', 'SOS', 'SOSOS'], komi: 6.5,
     time: { basic: 60, overtime: 'japanese', periods: 5, seconds: 30, stones: 25 },
     absentScore2: 1, byeScore2: 1, // ½ point each: as MacMahon 3.10 did in T261031D
+    prizes: { currency: 'EUR', list: [] },
     avoid: []
   };
   // Setup presets: only the fields they change.
@@ -146,6 +160,7 @@
       if (!Number.isInteger(p.mmsAdjust) || Math.abs(p.mmsAdjust) > 30) e.push(p.id + '.mmsAdjust must be a whole number');
       if (p.topGroup !== null && typeof p.topGroup !== 'boolean') e.push(p.id + '.topGroup must be true/false/empty');
     });
+    validatePrizes(s.settings && s.settings.prizes, ids, e);
     var av = s.settings && s.settings.avoid;
     if (!Array.isArray(av) || !av.every(function (x) { return Array.isArray(x) && x.length === 2 && x[0] !== x[1] && ids[x[0]] && ids[x[1]]; }))
       e.push('settings.avoid must list pairs of two different players');
@@ -171,6 +186,20 @@
     return e;
   }
 
+  function validatePrizes(pz, ids, e) {
+    if (!pz || !isStr(pz.currency) || !Array.isArray(pz.list)) { e.push('settings.prizes invalid'); return; }
+    var nums = function (a) { return Array.isArray(a) && a.every(function (x) { return num(x, 0, 1e9); }); };
+    pz.list.forEach(function (c, i) {
+      var tag = 'prize ' + (i + 1) + ': ';
+      if (!c || !isStr(c.name) || !oneOf(c.who, ['all', 'ranks', 'countries', 'players', 'wins'])) { e.push(tag + 'bad shape'); return; }
+      if (!nums(c.amounts)) e.push(tag + 'amounts must be numbers');
+      if (typeof c.cumulative !== 'boolean' || typeof c.exclude !== 'boolean') e.push(tag + 'cumulative/exclude must be true/false');
+      if (![c.from, c.to].every(function (r) { return isStr(r) && (!r || !MM.rank || MM.rank.valid(r)); })) e.push(tag + 'rank band invalid');
+      if (!Array.isArray(c.countries) || !c.countries.every(isStr)) e.push(tag + 'countries must be codes');
+      if (!Array.isArray(c.players) || !c.players.every(function (id) { return ids[id]; })) e.push(tag + 'unknown player');
+      if (!nums(c.wins)) e.push(tag + 'points must be numbers');
+    });
+  }
   var oneOf = function (v, list) { return list.indexOf(v) >= 0; };
   var num = function (v, lo, hi) { return typeof v === 'number' && isFinite(v) && v >= lo && v <= hi; };
   function validateSettings(st, e) {

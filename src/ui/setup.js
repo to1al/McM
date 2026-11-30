@@ -1,4 +1,4 @@
-// ui/setup.js: Setup screen: presets, essentials (name, place, dates, rounds, time, top group), Advanced with plain-language help (incl. placement order). Exports: MM.screens.setup(state).
+// ui/setup.js: Setup screen: presets, essentials (name, place, dates, rounds, time, top group), Advanced with plain-language help (incl. placement order), prizes card (ui/prizes.js). Exports: MM.screens.setup(state).
 (function () {
   'use strict';
   var MM = globalThis.MM = globalThis.MM || {};
@@ -57,6 +57,7 @@
       row(t('byeScore'), select('setting', 'byeScore2', String(st.byeScore2), [['0', '0'], ['1', '½'], ['2', '1']]), t('byeHelp')) +
       row(t('tiebreak'), tiebreakSelects(st.tiebreak), t('tiebreakHelp')) +
       '</div></details>';
+    h += MM.prizesUi.editor(s);
     h += '<p><button data-action="go" data-step="players">' + t('goTo', { step: t('stepPlayers') }) + ' →</button></p>';
     return h;
   };

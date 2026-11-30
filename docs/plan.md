@@ -36,6 +36,10 @@ Last updated: 2026-11-30 (session 5: top group, registration/EGD help texts)
   User: rating matters more than rank → seeding, bye choice and top-group fill order by GoR first
   (`MM.rank.strength`: GoR, else 2100 + 100 × rank value), then rank. GoR is editable in the Players table; missing rating = 'noRating' warning + "use the estimate"
   button (action fillRatings, one undo step).
+  Prizes (user request, modelled on prague-go-tournament.cz): `settings.prizes` {currency, list of categories: all /
+  rank band / countries (in or not in) / chosen players / points}, per-category "cumulative"; non-cumulative = biggest
+  only, passes to the next eligible player. Schema 7. `core/prizes.js`, `ui/prizes.js`; e2e covers it.
+  Open: fully tied players (shared place) are not splitting money yet: standings order decides.
 - **Known problems:** none failing. EGD forfeit token unverified. Paste-a-table import not built.
 - **Next session: start at** fixes from the user's answers / club tournament if any; otherwise "Later": table slips,
   then projector mode, then OpenGotha import.

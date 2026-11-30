@@ -78,10 +78,13 @@
       p.topGroup = null;
       if (MM.topGroup.autoValue(s, a.id) !== !!a.value) p.topGroup = !!a.value;
     },
+    /** Replace the prize categories (ui/prizes.js edits a copy): one undo step per change. */
+    setPrizes: function (s, a) { s.settings.prizes = JSON.parse(JSON.stringify(a.value)); },
     removePlayer: function (s, a) {
       if (inAnyRound(s, a.id)) fail('player has games; withdraw instead');
       s.players = s.players.filter(function (x) { return x.id !== a.id; });
       s.settings.avoid = s.settings.avoid.filter(function (x) { return x.indexOf(a.id) < 0; });
+      s.settings.prizes.list.forEach(function (c) { c.players = c.players.filter(function (id) { return id !== a.id; }); });
     },
     // pairs: [[blackId, whiteId, handicap?], …]; the pairing (core/round.js) produces them.
     addRound: function (s, a) {

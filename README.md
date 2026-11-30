@@ -44,7 +44,8 @@ src/core/   PURE LOGIC: no DOM, testable in Node
   top-group.js  who is in the top group: rank (top bar), size fill by GoR then rank, organiser's ticks; frozen at round 1
   scoring.js    MMS, points, byes; tie-breakers SOS, SOSOS, SODOS (as MacMahon 3.10); standings; placesChanged
   round.js      make the next round (participants, bye, pairing); boards + warnings; progress
-  checks.js     inline warnings (no rank, duplicate, no PIN) and their counts
+  checks.js     inline warnings (no rank, duplicate, no PIN, no rating) and their counts
+  prizes.js     prize categories → winners from the standings; non-cumulative = biggest only, passes down
   xml.js        tiny XML reader (no DOM) for imports
   import-macmahon.js  MacMahon 3.x XML save → new tournament (+ warnings)
   matching.js   Edmonds max-weight matching (generic graph → pairs)
@@ -68,6 +69,7 @@ src/ui/     SCREENS: DOM only, call core/, never compute scores themselves
   setup.js  players.js  round.js  standings.js   one screen per step (MM.screens.*)
                 (standings.js: columns from settings.tiebreak, hover explanations)
   sample.js     made-up sample tournament ("Try a sample tournament")
+  prizes.js     Setup card: prize categories editor; Results: prize list (+ column in the standings)
   avoid.js      Players card: players who must not play each other (settings.avoid)
   print.js      printouts in #print-area: pairings by board / by name, result sheet, standings (table slips: later)
   i18n.js + lang/en.js, lang/pl.js   all visible text lives here
