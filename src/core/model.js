@@ -72,6 +72,7 @@
    * @typedef {Object} Round
    * @property {Pair[]} pairs
    * @property {string[]} byes   player ids with a bye this round
+   * @property {string[]} noShow  players not in this round because they did not come (penalised: 0 points, not absentScore2)
    *
    * @typedef {Object} Pair
    * @property {number} board    1-based
@@ -80,7 +81,7 @@
    * @property {?string} result  one of RESULTS
    * @property {number} handicap  stones (0 = even game; komi then from settings)
    */
-  var SCHEMA = 8;
+  var SCHEMA = 9;
   // null = not played yet; B / W = winner; D = draw (jigo); B! / W! = win by forfeit; L = both lose; V = both win.
   var RESULTS = [null, 'B', 'W', 'D', 'B!', 'W!', 'L', 'V'];
   // MMS = MacMahon score, NBW = number of wins, SOS/SOSOS/SODOS = tie-breakers (core/scoring.js, M6).
@@ -182,6 +183,7 @@
         if (!Number.isInteger(p.handicap) || p.handicap < 0 || p.handicap > 9) e.push(tag + ' board ' + p.board + ': handicap must be 0..9');
       });
       r.byes.forEach(use);
+      if (!Array.isArray(r.noShow) || !r.noShow.every(function (id) { return ids[id] && !seen[id]; })) e.push(tag + ': no-show list must name players not in the round');
     });
     return e;
   }

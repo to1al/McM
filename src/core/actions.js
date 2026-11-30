@@ -91,16 +91,19 @@
       MM.topGroup.freeze(s); // before round 1: the players filled in by size become ticks (core/top-group.js)
       s.rounds.push({
         pairs: (a.pairs || []).map(function (p, i) { return { board: i + 1, black: p[0], white: p[1], result: null, handicap: p[2] || 0 }; }),
-        byes: (a.byes || []).slice()
+        byes: (a.byes || []).slice(), noShow: []
       });
     },
     /** Lock & re-pair (payload from MM.round.remake): pairs [[black, white, handicap, result]] replace the last round. */
     replaceRound: function (s, a) {
       if (a.round !== s.rounds.length) fail('only the last round can be re-paired');
-      s.rounds[a.round - 1] = {
+      var old = s.rounds[a.round - 1], r = s.rounds[a.round - 1] = {
         pairs: a.pairs.map(function (p, i) { return { board: i + 1, black: p[0], white: p[1], result: p[3] == null ? null : p[3], handicap: p[2] || 0 }; }),
-        byes: (a.byes || []).slice()
+        byes: (a.byes || []).slice(), noShow: []
       };
+      var playing = {};
+      r.pairs.forEach(function (g) { playing[g.black] = playing[g.white] = true; }); r.byes.forEach(function (id) { playing[id] = true; });
+      r.noShow = old.noShow.filter(function (id) { return !playing[id]; });
     },
     /**
      * Swap two players {round, a, b} (ids): between boards, with the bye, or black ↔ white on one board.
@@ -125,6 +128,55 @@
       put(x, a.b); put(y, a.a);
       if (x.g && x.g !== y.g) MM.round.fixBoard(s, a.round, x.g);
       if (y.g && y.g !== x.g) MM.round.fixBoard(s, a.round, y.g);
+    },
+    /**
+     * No-show: {round, out, in}. `out` (on a board without a result) leaves the round and counts as not playing it;
+     * `in` (the bye player, or a player not in this round, e.g. a late arrival) takes the seat. Other boards stay.
+     */
+    replacePlayer: function (s, a) {
+      var k = a.round, r = s.rounds[k - 1];
+      if (!r || k !== s.rounds.length) fail('only the last round can be changed');
+      var g = r.pairs.find(function (x) { return x.black === a.out || x.white === a.out; });
+      if (!g) fail('player ' + a.out + ' has no board in round ' + k);
+      if (g.result !== null) fail('clear the result before replacing a player');
+      var pin = s.players.find(function (p) { return p.id === a['in']; }), pout = s.players.find(function (p) { return p.id === a.out; });
+      if (!pin) fail('unknown player');
+      if (r.pairs.some(function (x) { return x.black === pin.id || x.white === pin.id; })) fail('this player already has a board in round ' + k);
+      r.byes = r.byes.filter(function (id) { return id !== pin.id; });
+      if (g.black === a.out) g.black = pin.id; else g.white = pin.id;
+      pin.skip = pin.skip.filter(function (x) { return x !== k; });
+      if (pout.skip.indexOf(k) < 0) { pout.skip.push(k); pout.skip.sort(function (x, y) { return x - y; }); }
+      MM.round.fixBoard(s, k, g);
+      r.noShow = r.noShow.filter(function (id) { return id !== pin.id; });
+    },
+    /**
+     * Two no-shows {round, a, b} on different boards without results: their opponents play each other on a's board,
+     * b's board is removed (boards renumbered); a and b leave the round (absent, see setNoShow to penalise).
+     */
+    pairNoShows: function (s, a) {
+      var k = a.round, r = s.rounds[k - 1];
+      if (!r || k !== s.rounds.length) fail('only the last round can be changed');
+      var find = function (id) { return r.pairs.find(function (g) { return g.black === id || g.white === id; }); };
+      var ga = find(a.a), gb = find(a.b);
+      if (!ga || !gb || ga === gb) fail('choose two players on different boards');
+      if (ga.result !== null || gb.result !== null) fail('clear the result before replacing a player');
+      var oppB = gb.black === a.b ? gb.white : gb.black;
+      if (ga.black === a.a) ga.black = oppB; else ga.white = oppB;
+      r.pairs = r.pairs.filter(function (g) { return g !== gb; });
+      r.pairs.forEach(function (g, i) { g.board = i + 1; });
+      [a.a, a.b].forEach(function (id) {
+        var p = s.players.find(function (x) { return x.id === id; });
+        if (p.skip.indexOf(k) < 0) { p.skip.push(k); p.skip.sort(function (x, y) { return x - y; }); }
+      });
+      MM.round.fixBoard(s, k, ga);
+    },
+    /** {round, id, on}: a player not in that round did not come (on: 0 points) or is simply absent (off: absentScore2). */
+    setNoShow: function (s, a) {
+      var r = s.rounds[a.round - 1];
+      if (!r) fail('no round ' + a.round);
+      if (r.byes.indexOf(a.id) >= 0 || r.pairs.some(function (g) { return g.black === a.id || g.white === a.id; })) fail('this player is in round ' + a.round);
+      r.noShow = r.noShow.filter(function (id) { return id !== a.id; });
+      if (a.on) r.noShow.push(a.id);
     },
     /** Unwanted pairing {a, b, on} (family members, same household): the pairing avoids it like a rematch. */
     setAvoid: function (s, a) {

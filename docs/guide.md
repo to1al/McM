@@ -58,6 +58,14 @@ The Results screen lists the winners (ties marked) and adds a prize column to th
    - **Remove this pairing…** throws the round away (a backup is made first).
 3. **Print:** *Pairings by board* and *Pairings by name* for the wall, *Result sheet* for the
    referee's table.
+4. **A player did not come?** On their board choose **Did not come…** (only that board changes; the others keep playing):
+   - someone plays instead: the bye player, or a player not in this round (a late arrival: add them on the
+     Players screen first);
+   - or two players did not come: pick the other one ("Board 5: X → A – B") and their opponents play each other.
+   Options marked ⚠ would be a rematch; they are listed last.
+   The missing player appears under **Not playing** as *absent* (the usual points for a missed round). Click their
+   name to switch to *did not come (0)*: penalised, no points for that round. If nobody can play instead, give
+   the opponent a win by forfeit (`5b!`).
 4. **Results.** Click the winner's name (click again to clear), or type in *Quick entry*:
    `12b` black wins on board 12, `12w` white wins, `12=` draw, `12w!` white wins by forfeit, `12x` clears.
    Other special results (both lose, both win) are in the small *other…* menu.

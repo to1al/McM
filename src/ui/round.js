@@ -1,4 +1,4 @@
-// ui/round.js: Round screen: "Make pairing", boards with handicap, warnings and "why this pairing?", results by click / keyboard ("12b", "12w!") incl. forfeits, drag-and-drop swap, lock & re-pair, progress, print, remove pairing. Exports: MM.screens.round(state, k).
+// ui/round.js: Round screen: "Make pairing", boards with handicap, warnings and "why this pairing?", results by click / keyboard ("12b", "12w!") incl. forfeits, drag-and-drop swap, "did not come" replacement, not-playing list (absent / penalised), lock & re-pair, progress, print, remove pairing. Exports: MM.screens.round(state, k).
 (function () {
   'use strict';
   var MM = globalThis.MM = globalThis.MM || {};
@@ -46,6 +46,51 @@
     return t('whyTitle') + '\n' + keys.map(function (c) { return '• ' + t('why_' + c, { diff: Math.abs(g.mmsB - g.mmsW) }); }).join('\n');
   }
 
+  // Players not in round k: absent (absentScore2) or "did not come" (0 points); a click switches.
+  function notPlaying(s, k, r, byId) {
+    var inRound = {};
+    r.pairs.forEach(function (g) { inRound[g.black] = inRound[g.white] = true; }); r.byes.forEach(function (id) { inRound[id] = true; });
+    var out = s.players.filter(function (p) { return !inRound[p.id]; });
+    if (!out.length) return '';
+    return '<p>' + t('notPlaying') + ' ' + out.map(function (p) {
+      var ns = r.noShow.indexOf(p.id) >= 0;
+      return '<button class="chip' + (ns ? ' warn' : '') + '" data-action="no-show" data-round="' + k + '" data-id="' + p.id + '" title="' + esc(t(ns ? 'noShowOnHelp' : 'noShowOffHelp')) + '">' +
+        nameOf(p) + ' · ' + (ns ? t('noShowOn') : t('noShowOff', { pts: ['0', '½', '1'][s.settings.absentScore2] || s.settings.absentScore2 / 2 })) + '</button>';
+    }).join(' ') + '</p>';
+  }
+
+  // No-show: replace a player on a board without a result by the bye player or a player not in this round.
+  function replaceSelect(s, k, g, r) {
+    var inRound = {};
+    r.pairs.forEach(function (x) { inRound[x.black] = inRound[x.white] = true; });
+    var cand = s.players.filter(function (p) { return !inRound[p.id]; }).sort(function (a, b) {
+      return (r.byes.indexOf(b.id) >= 0) - (r.byes.indexOf(a.id) >= 0) || nameOf(a).localeCompare(nameOf(b));
+    });
+    var byId = {}; s.players.forEach(function (p) { byId[p.id] = p; });
+    var others = r.pairs.filter(function (x) { return x.board !== g.board && x.result === null; }); // r.pairs hold ids; g is a display board
+    if (!cand.length && !others.length) return '';
+    var met = {}; // pairs that already played: a new board between them would be a rematch
+    s.rounds.slice(0, k - 1).forEach(function (rr) { rr.pairs.forEach(function (x) { met[x.black + '|' + x.white] = met[x.white + '|' + x.black] = true; }); });
+    var mark = function (a, b) { return met[a + '|' + b] ? ' ⚠ ' + t('bw_rematch') : ''; };
+    var opt = function (value, label, warn) { return { html: '<option value="' + value + '">' + label + warn + '</option>', warn: !!warn }; };
+    var group = function (label, list) { // options that would be a rematch go last
+      if (!list.length) return '';
+      return '<optgroup label="' + esc(label) + '">' + list.filter(function (o) { return !o.warn; }).concat(list.filter(function (o) { return o.warn; })).map(function (o) { return o.html; }).join('') + '</optgroup>';
+    };
+    var opts = function (out) {
+      var stay = out.id === g.black.id ? g.white.id : g.black.id; // the opponent who came
+      return group(t('replaceWho', { name: nameOf(out) }), cand.map(function (p) {
+        return opt(out.id + '|' + p.id, nameOf(p) + ' ' + esc(p.rank) + (r.byes.indexOf(p.id) >= 0 ? ' (' + t('bye') + ')' : ''), mark(stay, p.id));
+      })) + group(t('replaceBoth', { name: nameOf(out) }), [].concat.apply([], others.map(function (x) {
+        return [[x.black, x.white], [x.white, x.black]].map(function (q) {
+          return opt(out.id + '|pair|' + q[0], t('board') + ' ' + x.board + ': ' + nameOf(byId[q[0]]) + ' → ' + nameOf(byId[stay]) + ' – ' + nameOf(byId[q[1]]), mark(stay, q[1]));
+        });
+      })));
+    };
+    return ' <select class="no-print replace" data-action="replace-player" data-round="' + k + '" title="' + esc(t('replaceHelp')) + '"><option value="">' + t('replace') + '</option>' +
+      opts(g.black) + opts(g.white) + '</select>';
+  }
+
   function info(s, g) {
     var h = '';
     if (g.handicap) h += '<span class="chip" title="' + esc(t('hcChipHelp', { n: g.handicap, komi: MM.handicap.komi(s.settings, g.handicap) })) + '">H' + g.handicap + '</span> ';
@@ -69,11 +114,12 @@
       '<th>' + t('board') + '</th><th>' + t('black') + '</th><th></th><th>' + t('white') + '</th><th></th></tr></thead><tbody>' +
       boards.map(function (g) {
         var lock = last ? '<td class="no-print"><input type="checkbox" data-action="lock" data-board="' + g.board + '"' + (locked(g) ? ' checked' : '') + (g.result !== null ? ' disabled title="' + t('lockedResult') + '"' : ' title="' + t('lockHelp') + '"') + '></td>' : '';
-        return '<tr class="' + (g.result ? 'done' : 'missing') + '">' + lock + '<td class="bd" title="' + esc(why(g)) + '">' + g.board + '</td><td>' + player(g, k, 'B', last) + '</td><td class="no-print">' + resultCell(g, k) + '</td><td>' + player(g, k, 'W', last) + '</td><td>' + info(s, g) + '</td></tr>';
+        return '<tr class="' + (g.result ? 'done' : 'missing') + '">' + lock + '<td class="bd" title="' + esc(why(g)) + '">' + g.board + '</td><td>' + player(g, k, 'B', last) + '</td><td class="no-print">' + resultCell(g, k) + '</td><td>' + player(g, k, 'W', last) + '</td><td>' + info(s, g) + (last && g.result === null ? replaceSelect(s, k, g, r) : '') + '</td></tr>';
       }).join('') + '</tbody></table></div>';
     if (r.byes.length) h += '<p>' + t('bye') + ': ' + r.byes.map(function (id) {
       return last ? '<span class="chip movable" draggable="true" data-drag="' + id + '" data-drop="swap" data-id="' + id + '">' + nameOf(byId[id]) + '</span>' : nameOf(byId[id]);
     }).join(', ') + '</p>';
+    h += notPlaying(s, k, r, byId);
     if (last) {
       var free = boards.filter(function (g) { return !locked(g); }).length;
       h += '<p class="muted no-print">' + t('swapHelp') + '</p><p class="no-print"><button data-action="repair"' + (free < 2 && !r.byes.length ? ' disabled' : '') + '>' + t('repairButton', { n: free }) + '</button> <span class="muted">' + t('repairHelp') + '</span></p>';
@@ -131,4 +177,18 @@
     MM.app.do('removeLastRound'); // a checkpoint of the old state is written first (core/actions.js)
   });
   on('cancel-remove', function () { confirmRemove = null; MM.app.render(); });
+  MM.app.on('replace-player', function (el) {
+    if (!el.value) return;
+    var v = el.value.split('|'), s = MM.app.state, name = function (id) { var p = s.players.find(function (x) { return x.id === id; }); return (p.last + ' ' + p.first).trim(); };
+    if (v[1] === 'pair') {
+      if (MM.app.do('pairNoShows', { round: +el.dataset.round, a: v[0], b: v[2] }).ok) MM.app.notify(t('pairedNoShows', { a: name(v[0]), b: name(v[2]) }), 'info');
+      return;
+    }
+    if (MM.app.do('replacePlayer', { round: +el.dataset.round, out: v[0], 'in': v[1] }).ok)
+      MM.app.notify(t('replaced', { out: name(v[0]), 'in': name(v[1]), n: el.dataset.round }), 'info');
+  });
+  MM.app.on('no-show', function (el) {
+    var r = MM.app.state.rounds[+el.dataset.round - 1];
+    MM.app.do('setNoShow', { round: +el.dataset.round, id: el.dataset.id, on: r.noShow.indexOf(el.dataset.id) < 0 });
+  });
 })();

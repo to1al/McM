@@ -10,7 +10,7 @@
   function cells(s, id, numOf, nameOf) {
     return s.rounds.map(function (r) {
       var g = r.pairs.find(function (x) { return x.black === id || x.white === id; });
-      if (!g) return r.byes.indexOf(id) >= 0 ? t('byeShort') : '–';
+      if (!g) return r.byes.indexOf(id) >= 0 ? t('byeShort') : r.noShow.indexOf(id) >= 0 ? '<span title="' + esc(t('noShowOnHelp')) + '">✗</span>' : '–';
       var black = g.black === id, opp = black ? g.white : g.black, o = MM.scoring.outcome(g, id);
       var res = o === null ? '?' : o === 'draw' ? '=' : o === 'win' ? '+' : '-';
       return '<span title="' + esc(nameOf[opp]) + '">' + numOf[opp] + res + (g.result && g.result.length === 2 ? '!' : '') + '<small>/' + (black ? 'b' : 'w') + '</small></span>';

@@ -33,8 +33,9 @@ async function run(name) {
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'mcm-e2e-' + name + '-'));
   const b = await launch(name, path.join(tmp, 'profile'), { downloads: tmp });
   const p = await b.open(APP);
+  // Wait for the start screen before injecting the helpers (injected too early, they can be lost: flaky start).
+  await p.waitFor(`!!document.querySelector('[data-action=sample]')`, 20000);
   await p(HELPERS);
-  await p.waitFor(`!!$('[data-action=sample]')`);
   await p(`$('[data-action=sample]').click(); true`);
   await p.waitFor(`MM.app.state && MM.app.state.players.length === 13`);
   await p(`MM.app.do('setMeta', { field: 'rounds', value: ${ROUNDS} }); true`);
@@ -67,6 +68,22 @@ async function run(name) {
       await p(`$('[data-action=repair]').click(); settle().then(() => true)`);
       ok(await p(`lastRound().pairs.some(g => JSON.stringify([g.black, g.white]) === ${JSON.stringify(locked)})`), 'round 2: lock & re-pair keeps the locked board');
       ok(await p(`MM.model.validate(MM.app.state).length === 0 && lastRound().pairs.length === 6 && lastRound().byes.length === 1`), 'round 2: re-paired round is valid (6 boards + bye)');
+    }
+    if (k === 4) {
+      // No-show on board 1: the bye player plays instead (only that board changes), then the no-show is penalised.
+      const [out, bye, b2] = await p(`[lastRound().pairs[0].black, lastRound().byes[0], JSON.stringify(lastRound().pairs[1])]`);
+      await p(`var e = $('[data-action=replace-player]'); e.value = '${out}|${bye}'; e.dispatchEvent(new Event('change', { bubbles: true })); settle().then(() => true)`);
+      ok(await p(`lastRound().pairs[0].black === '${bye}' || lastRound().pairs[0].white === '${bye}'`) && await p(`JSON.stringify(lastRound().pairs[1]) === ${JSON.stringify(b2)} && lastRound().byes.length === 0`), 'round 4: "did not come" puts the bye player on the board; other boards unchanged');
+      await p(`$('[data-action=no-show][data-id="${out}"]').click(); settle().then(() => true)`);
+      ok(await p(`lastRound().noShow.includes('${out}') && MM.scoring.scores(MM.app.state)['${out}'].noShow === 1 && /\(0\)/.test($('[data-action=no-show][data-id="${out}"]').textContent)`), 'round 4: the no-show is penalised (0 points) with one click');
+    }
+    if (k === 5) {
+      // Two no-shows: board 1 black + the first offered player without a rematch warning; their opponents play each other.
+      const [x, y, ox, oy, n0] = await p(`(() => { const r = lastRound(), o = [...$('[data-action=replace-player]').options].find(o => o.value.startsWith(r.pairs[0].black + '|pair|') && !o.textContent.includes('⚠'));
+        const y = o.value.split('|')[2], gy = r.pairs.find(g => g.black === y || g.white === y);
+        return [r.pairs[0].black, y, r.pairs[0].white, gy.black === y ? gy.white : gy.black, r.pairs.length]; })()`);
+      await p(`var e = $('[data-action=replace-player]'); e.value = '${x}|pair|${y}'; e.dispatchEvent(new Event('change', { bubbles: true })); settle().then(() => true)`);
+      ok(await p(`lastRound().pairs.length === ${n0 - 1} && [lastRound().pairs[0].black, lastRound().pairs[0].white].sort().join() === ['${ox}', '${oy}'].sort().join()`), 'round 5: two no-shows → their opponents play each other');
     }
     // Results: quick entry for every board; round 3 board 1 by forfeit, board 2 from the "other…" menu.
     const n = await p(`lastRound().pairs.length`);

@@ -34,14 +34,14 @@
 
   /**
    * Scores after the first `upTo` rounds (default: all paired rounds).
-   * @returns {Object<string, {mms2:number, initial2:number, wins:number, games:number, byes:number, absent:number, colourBal:number, opponents:string[]}>}
+   * @returns {Object<string, {mms2:number, initial2:number, wins:number, games:number, byes:number, absent:number, noShow:number, colourBal:number, opponents:string[]}>}
    */
   function scores(state, upTo) {
     var st = state.settings, out = {}, top = MM.topGroup.members(state);
     if (upTo == null) upTo = state.rounds.length;
     state.players.forEach(function (p) {
       var i = initial2(p, st, !!top[p.id]);
-      out[p.id] = { mms2: i, initial2: i, wins: 0, games: 0, byes: 0, absent: 0, colourBal: 0, opponents: [] };
+      out[p.id] = { mms2: i, initial2: i, wins: 0, games: 0, byes: 0, absent: 0, noShow: 0, colourBal: 0, opponents: [] };
     });
     for (var r = 0; r < upTo; r++) {
       var round = state.rounds[r], seen = {};
@@ -58,7 +58,11 @@
         });
       });
       round.byes.forEach(function (id) { seen[id] = true; out[id].byes++; out[id].mms2 += st.byeScore2; });
-      state.players.forEach(function (p) { if (!seen[p.id]) { out[p.id].absent++; out[p.id].mms2 += st.absentScore2; } });
+      state.players.forEach(function (p) {
+        if (seen[p.id]) return;
+        if (round.noShow.indexOf(p.id) >= 0) out[p.id].noShow++; // did not come: penalised, no points
+        else { out[p.id].absent++; out[p.id].mms2 += st.absentScore2; }
+      });
     }
     return out;
   }
@@ -72,7 +76,7 @@
    * - SOSOS: sum of the opponents' SOS; a round without a game counts own starting MMS × rounds.
    * - SODOS: like SOS, but only beaten opponents (½ for a draw).
    * @returns {Object<string, {MMS:number, NBW:number, SOS:number, SOSOS:number, SODOS:number, parts:Array}>}
-   *   parts[r] = {opp, value, outcome} or {opp:null, value, why:'bye'|'absent'}, for explanations.
+   *   parts[r] = {opp, value, outcome} or {opp:null, value, why:'bye'|'absent'|'noShow'}, for explanations.
    */
   function tiebreaks(state, upTo) {
     if (upTo == null) upTo = state.rounds.length;
@@ -92,7 +96,7 @@
         });
       });
       state.players.forEach(function (p) {
-        if (!seen[p.id]) out[p.id].parts[r] = { opp: null, value: Math.floor(sc[p.id].initial2 / 2), why: round.byes.indexOf(p.id) >= 0 ? 'bye' : 'absent' };
+        if (!seen[p.id]) out[p.id].parts[r] = { opp: null, value: Math.floor(sc[p.id].initial2 / 2), why: round.byes.indexOf(p.id) >= 0 ? 'bye' : round.noShow.indexOf(p.id) >= 0 ? 'noShow' : 'absent' };
       });
     }
     state.players.forEach(function (p) {

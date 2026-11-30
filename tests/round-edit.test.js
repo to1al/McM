@@ -118,3 +118,63 @@ test('schema 3 → 4 adds an empty unwanted-pairs list', () => {
   assert.deepStrictEqual(r.record.state.settings.avoid, []);
   assert.strictEqual(r.record.state.schema, MM.model.SCHEMA);
 });
+
+test('no-show: the bye player or a late arrival takes the seat; only that board changes; skip ticks follow', () => {
+  const A = (s, n, p) => MM.actions.apply(s, n, p);
+  let s = MM.model.newTournament('t1', { name: 'Cup', rounds: 3 });
+  ['1d', '1d', '1k', '1k', '2k'].forEach((rank, i) => { s = A(s, 'addPlayer', { first: 'P' + i, last: 'T', rank }); });
+  s = A(s, 'addRound', MM.round.make(s));
+  const r = () => s.rounds[0], g0 = JSON.stringify(r().pairs[1]), bye = r().byes[0], out = r().pairs[0].black;
+  s = A(s, 'replacePlayer', { round: 1, out, in: bye });
+  assert.ok([r().pairs[0].black, r().pairs[0].white].includes(bye));
+  assert.deepStrictEqual(r().byes, []);
+  assert.strictEqual(JSON.stringify(r().pairs[1]), g0, 'the other board is untouched');
+  assert.deepStrictEqual(s.players.find(p => p.id === out).skip, [1]);
+  assert.strictEqual(MM.scoring.scores(s)[out].absent, 1, 'the no-show counts as not playing the round');
+  s = A(s, 'addPlayer', { first: 'Late', last: 'T', rank: '3k' });
+  const opp = r().pairs[1].white;
+  s = A(s, 'replacePlayer', { round: 1, out: opp, in: 'p6' });
+  assert.strictEqual(r().pairs[1].white === 'p6' || r().pairs[1].black === 'p6', true);
+  assert.ok(MM.model.validate(s).length === 0);
+  s = A(s, 'setResult', { round: 1, board: 1, result: 'B' });
+  const busy = r().pairs[0].black;
+  assert.throws(() => A(s, 'replacePlayer', { round: 1, out: busy, in: opp }), /clear the result/);
+  assert.throws(() => A(s, 'replacePlayer', { round: 1, out: r().pairs[1].black, in: busy }), /already has a board/);
+});
+
+test('no-show penalty: 0 points for the round instead of the absent ½; schema 8 → 9; kept by re-pair', () => {
+  const A = (s, n, p) => MM.actions.apply(s, n, p);
+  let s = MM.model.newTournament('t1', { name: 'Cup', rounds: 3 });
+  ['1d', '1d', '1k', '1k', '2k'].forEach((rank, i) => { s = A(s, 'addPlayer', { first: 'P' + i, last: 'T', rank }); });
+  s = A(s, 'addRound', MM.round.make(s));
+  const out = s.rounds[0].pairs[0].black;
+  s = A(s, 'replacePlayer', { round: 1, out, in: s.rounds[0].byes[0] });
+  const before = MM.scoring.scores(s)[out].mms2;
+  s = A(s, 'setNoShow', { round: 1, id: out, on: true });
+  const sc = MM.scoring.scores(s)[out];
+  assert.strictEqual(before - sc.mms2, s.settings.absentScore2, 'the ½ for an absent round is gone');
+  assert.strictEqual(sc.noShow, 1); assert.strictEqual(sc.absent, 0);
+  assert.strictEqual(MM.scoring.tiebreaks(s)[out].parts[0].why, 'noShow');
+  assert.throws(() => A(s, 'setNoShow', { round: 1, id: s.rounds[0].pairs[1].black, on: true }), /is in round/);
+  s = A(s, 'replaceRound', Object.assign(MM.round.remake(s, []), { round: 1 }));
+  assert.deepStrictEqual(s.rounds[0].noShow, [out], 're-pair keeps the no-show');
+  const old = JSON.parse(JSON.stringify(s)); old.schema = 8; old.rounds.forEach(r => delete r.noShow);
+  const P = MM.persist, r = P.parse(P.toText({ app: 'McM', schema: 8, id: 't1', rev: 1, savedAt: 'x', hash: P.hash(JSON.stringify(old)), state: old }));
+  assert.ok(r.ok, r.error); assert.deepStrictEqual(r.record.state.rounds[0].noShow, []);
+});
+
+test('two no-shows: their opponents play each other, one board less', () => {
+  const A = (s, n, p) => MM.actions.apply(s, n, p);
+  let s = MM.model.newTournament('t1', { name: 'Cup', rounds: 3 });
+  ['1d', '1d', '1k', '1k', '2k', '2k'].forEach((rank, i) => { s = A(s, 'addPlayer', { first: 'P' + i, last: 'T', rank }); });
+  s = A(s, 'addRound', MM.round.make(s));
+  const [g1, g2, g3] = s.rounds[0].pairs, a = g1.black, b = g3.white, oppA = g1.white, oppB = g3.black, keep = JSON.stringify([g2.black, g2.white]);
+  s = A(s, 'pairNoShows', { round: 1, a, b });
+  const r = s.rounds[0];
+  assert.strictEqual(r.pairs.length, 2);
+  assert.deepStrictEqual([r.pairs[0].black, r.pairs[0].white].sort(), [oppA, oppB].sort());
+  assert.strictEqual(JSON.stringify([r.pairs[1].black, r.pairs[1].white]), keep);
+  assert.deepStrictEqual(r.pairs.map(g => g.board), [1, 2]);
+  assert.strictEqual(MM.scoring.scores(s)[a].absent + MM.scoring.scores(s)[b].absent, 2);
+  assert.ok(MM.model.validate(s).length === 0);
+});

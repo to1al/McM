@@ -82,7 +82,7 @@
       var p = r.player, id = r.id;
       var toks = state.rounds.map(function (rd) {
         var g = rd.pairs.find(function (x) { return x.black === id || x.white === id; });
-        if (!g) return rd.byes.indexOf(id) >= 0 ? zero(st.byeScore2) : zero(st.absentScore2);
+        if (!g) return rd.byes.indexOf(id) >= 0 ? zero(st.byeScore2) : rd.noShow.indexOf(id) >= 0 ? '0-' : zero(st.absentScore2);
         var o = MM.scoring.outcome(g, id);
         if (o === null) return '0=';
         if (!played[g.black] || !played[g.white] || g.result.length === 2 || g.result === 'L' || g.result === 'V') return o === 'win' ? '0+' : '0-';

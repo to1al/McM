@@ -41,7 +41,12 @@ Last updated: 2026-11-30 (session 5: top group, registration/EGD help texts)
   only, passes to the next eligible player. Schema 7. `core/prizes.js`, `ui/prizes.js`; e2e covers it.
   Ties (schema 8): `prizes.ties` 'shared' (sum of the covered places / n) | 'full'; tied places marked "3=" in the standings.
   Non-cumulative allocation picks, step by step, the slot that pays the most per player (shares count at their share).
-  Test flake: the first `e2e-test.js` run right after a build sometimes times out waiting for the start screen; a rerun passes.
+  No-shows (schema 9): board "Did not come…" → replacePlayer (bye player / player not in the round) or pairNoShows
+  (two no-shows: their opponents play each other); round.noShow = penalised (0 points, EGD "0-") vs absent
+  (absentScore2), toggled under "Not playing". Rematch options marked ⚠ and listed last.
+  e2e start flake fixed (helpers injected after the start screen appears).
+  Asked but not built: "must not play each other" for chosen rounds only (user's "yes" was ambiguous); absences
+  question options (arrival after pairing is covered by replacement; points by reason partly by no-show).
 - **Known problems:** none failing. EGD forfeit token unverified. Paste-a-table import not built.
 - **Next session: start at** fixes from the user's answers / club tournament if any; otherwise "Later": table slips,
   then projector mode, then OpenGotha import.

@@ -48,7 +48,9 @@
     // 6 → 7: prize categories.
     6: function (s) { s.settings.prizes = { currency: 'EUR', list: [] }; s.schema = 7; return s; },
     // 7 → 8: how tied players are paid.
-    7: function (s) { s.settings.prizes.ties = 'shared'; s.schema = 8; return s; }
+    7: function (s) { s.settings.prizes.ties = 'shared'; s.schema = 8; return s; },
+    // 8 → 9: per-round list of players who did not come (penalised).
+    8: function (s) { s.rounds.forEach(function (r) { r.noShow = []; }); s.schema = 9; return s; }
   };
 
   /**

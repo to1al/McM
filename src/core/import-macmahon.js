@@ -106,7 +106,7 @@
     for (var k = 1; k <= last; k++) {
       var r = byRound[k] || { games: [], byes: [] };
       r.games.sort(function (a, b) { return a.n - b.n; });
-      s.rounds.push({ pairs: r.games.map(function (g, i) { return { board: i + 1, black: g.black, white: g.white, result: g.result, handicap: g.handicap }; }), byes: r.byes });
+      s.rounds.push({ pairs: r.games.map(function (g, i) { return { board: i + 1, black: g.black, white: g.white, result: g.result, handicap: g.handicap }; }), byes: r.byes, noShow: [] });
     }
     s.meta.rounds = Math.max(rounds, last, 1);
     var errs = MM.model.validate(s);
