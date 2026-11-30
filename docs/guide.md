@@ -14,7 +14,7 @@ highlighted button always shows the next thing to do.
    *Advanced settings* holds the system, bars, handicap, komi, overtime, scores for byes and missed rounds,
    and the placement order (usually MMS → SOS → SOSOS). Every field has a short explanation.
 3. **Players.**
-   - Load the EGD player list once: download `allworld_lp.zip` from europeangodatabase.eu
+   - Load the EGD player list once: download [`allworld_lp.zip`](https://www.europeangodatabase.eu/EGD/EGD_2_0/downloads/allworld_lp.zip) from europeangodatabase.eu
      (EGD → Download) and choose it. Update it before each tournament.
    - Type a name or PIN in the search box; ↑↓ and Enter add a player. Players who are not in EGD:
      type *Surname Firstname rank club* and use the last line.

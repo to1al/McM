@@ -17,7 +17,7 @@
 
   function render(s) {
     var i = MM.egd.info();
-    var listInfo = i ? t('egdListInfo', { count: i.count.toLocaleString(), date: esc(i.date) }) + ' <button class="link" data-action="egd-load">' + t('egdUpdate') + '</button>'
+    var listInfo = i ? t('egdListInfo', { count: i.count.toLocaleString(), date: esc(i.date) }) + ' <button class="link" data-action="egd-load">' + t('egdUpdate') + '</button> <a href="https://www.europeangodatabase.eu/EGD/EGD_2_0/downloads/allworld_lp.zip" target="_blank" rel="noopener">' + t('egdDownloadLatest') + '</a>'
       : '<span class="warn-text">' + t('egdNoList') + '</span> <button data-action="egd-load">' + t('egdLoad') + '</button> <span class="muted">' + t('egdWhere') + '</span>';
     return '<div class="card add-player"><label class="lbl" for="egd-search">' + t('addPlayerTitle') + '</label>' +
       '<div class="search-wrap"><input id="egd-search" autocomplete="off" placeholder="' + t(i ? 'searchPlaceholder' : 'searchPlaceholderNoList') + '">' +
