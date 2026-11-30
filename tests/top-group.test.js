@@ -62,3 +62,12 @@ test('schema 5 → 6 adds the top group size and empty ticks', () => {
   assert.strictEqual(r.record.state.settings.topGroupSize, 0);
   assert.ok(r.record.state.players.every(p => p.topGroup === null));
 });
+
+test('rating before rank: a 5d with a higher GoR fills the top group before a 6d; no GoR = estimated from the rank', () => {
+  let s = cup(3);
+  s = A(s, 'editPlayer', { id: id(s, 'G'), field: 'rating', value: 2680 });
+  assert.strictEqual(names(s), 'ABG');
+  assert.strictEqual(MM.rank.strength({ rank: '6d', rating: null }), 2600);
+  assert.strictEqual(MM.rank.strength({ rank: '1k', rating: null }), 2000);
+  assert.strictEqual(MM.rank.strength({ rank: '3d', rating: 2150 }), 2150);
+});

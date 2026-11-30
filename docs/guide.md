@@ -12,7 +12,8 @@ highlighted button always shows the next thing to do.
 2. **Setup.** Name, place + host country (2 letters, e.g. CZ), dates, number of rounds, thinking time.
    Start from a preset (Standard MacMahon, Swiss, Club with handicap) and change what you need.
    **Top group:** pick a rank (e.g. 7d) and, if that is too few players, a size (e.g. 16): the strongest players
-   below that rank are added (by rank, then EGD rating). On the Players screen the **Top** column shows who is in;
+   below that rank are added (by EGD rating, then rank; a player without a rating counts as
+   1d ≈ 2100, ±100 per rank). Players with equal scores are also seeded for pairing by rating first. On the Players screen the **Top** column shows who is in;
    tick or untick a player to move them in or out (an unticked player starts one point below the group).
    The size is applied when round 1 is paired; after that only the ticks change the group.
    *Advanced settings* holds the system, bottom bar, handicap, komi, overtime, scores for byes and missed rounds,

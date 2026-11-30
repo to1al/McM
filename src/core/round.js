@@ -23,23 +23,24 @@
   var num = function (p) { return +p.id.slice(1); };
   var info = function (p, sc) { return { id: p.id, mms2: sc[p.id].mms2, club: p.club, country: p.country, colourBal: sc[p.id].colourBal }; };
 
-  /** Seeding order: MMS, then rank, then EGD rating, then entry order. */
+  var gor = function (p) { return MM.rank.strength(p); };
+  /** Seeding order: MMS, then EGD rating (estimated from the rank when missing), then rank, then entry order. */
   function seedSort(list, sc) {
     return list.slice().sort(function (a, b) {
-      return sc[b.id].mms2 - sc[a.id].mms2 || rankOf(b) - rankOf(a) || (b.rating || 0) - (a.rating || 0) || num(a) - num(b);
+      return sc[b.id].mms2 - sc[a.id].mms2 || gor(b) - gor(a) || rankOf(b) - rankOf(a) || num(a) - num(b);
     });
   }
 
   /**
    * Pair `list` for round k (sc = scores before round k). Bye (odd count): lowest MMS among those with the
-   * fewest byes; then weakest rank; then latest entry. With handicap the weaker player takes black.
+   * fewest byes; then weakest (rating, else rank); then latest entry. With handicap the weaker player takes black.
    * @returns {{pairs: Array<[string, string, number]>, byes: string[]}}  [black, white, handicap]
    */
   function pairList(state, k, list, sc) {
     var byes = [];
     if (list.length % 2) {
       var bye = list.slice().sort(function (a, b) {
-        return sc[a.id].byes - sc[b.id].byes || sc[a.id].mms2 - sc[b.id].mms2 || rankOf(a) - rankOf(b) || num(b) - num(a);
+        return sc[a.id].byes - sc[b.id].byes || sc[a.id].mms2 - sc[b.id].mms2 || gor(a) - gor(b) || rankOf(a) - rankOf(b) || num(b) - num(a);
       })[0];
       byes.push(bye.id);
       list = list.filter(function (p) { return p.id !== bye.id; });
@@ -60,7 +61,7 @@
 
   /**
    * Pair the next round. Returns the payload for MM.app.do('addRound', …): {pairs, byes}.
-   * Seeding: MMS, rank, rating; split-and-fold / split-and-slip inside a score group (core/pairing.js).
+   * Seeding: MMS, rating, rank; split-and-fold / split-and-slip inside a score group (core/pairing.js).
    */
   function make(state) {
     var k = state.rounds.length + 1;

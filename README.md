@@ -41,7 +41,7 @@ src/core/   PURE LOGIC: no DOM, testable in Node
   actions.js    pure state changes behind MM.app.do + which checkpoint each needs
   persist.js    save records: hash, verify, migrate, pick newest copy (see docs/saving.md)
   rank.js       parse/format ranks (40k..9d, 1p..9p) ↔ numbers
-  top-group.js  who is in the top group: rank (top bar), size fill by rank + GoR, organiser's ticks; frozen at round 1
+  top-group.js  who is in the top group: rank (top bar), size fill by GoR then rank, organiser's ticks; frozen at round 1
   scoring.js    MMS, points, byes; tie-breakers SOS, SOSOS, SODOS (as MacMahon 3.10); standings; placesChanged
   round.js      make the next round (participants, bye, pairing); boards + warnings; progress
   checks.js     inline warnings (no rank, duplicate, no PIN) and their counts

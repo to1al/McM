@@ -1,4 +1,4 @@
-// core/top-group.js: who is in the MacMahon top group (rank at/above settings.topBar unless unticked, organiser's ticks, filled up to settings.topGroupSize by rank then GoR). Exports: MM.topGroup.{members, autoValue, freeze}.
+// core/top-group.js: who is in the MacMahon top group (rank at/above settings.topBar unless unticked, organiser's ticks, filled up to settings.topGroupSize by GoR then rank). Exports: MM.topGroup.{members, autoValue, freeze}.
 (function () {
   'use strict';
   var MM = globalThis.MM = globalThis.MM || {};
@@ -9,7 +9,7 @@
    * - Automatic players ranked at the top bar or stronger are in. Unticked ones start one point below the
    *   group (core/scoring.js); ticked weaker ones start at the top bar.
    * - Before round 1 is paired, automatic players below the bar fill the group up to settings.topGroupSize,
-   *   strongest first: rank, then EGD rating (none = last), then registration order.
+   *   strongest first: EGD rating (estimated from the rank when missing), then rank, then registration order.
    * - Once rounds exist the fill stops, so a late entry or a rating fix never changes a played round:
    *   pairing round 1 freezes the filled players as ticks (freeze()).
    */
@@ -28,7 +28,7 @@
     });
     if (state.rounds.length || !(st.topGroupSize > n)) return out;
     auto.sort(function (a, b) {
-      return rankOf(b.p) - rankOf(a.p) || (b.p.rating == null ? -1e9 : b.p.rating) - (a.p.rating == null ? -1e9 : a.p.rating) || a.i - b.i;
+      return MM.rank.strength(b.p) - MM.rank.strength(a.p) || rankOf(b.p) - rankOf(a.p) || a.i - b.i;
     });
     auto.slice(0, st.topGroupSize - n).forEach(function (x) { out[x.p.id] = 'auto'; });
     return out;
