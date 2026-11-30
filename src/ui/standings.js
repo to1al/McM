@@ -50,13 +50,13 @@
   function table(s) {
     var rows = MM.scoring.standings(s), numOf = {}, nameOf = {}, tb = {}, crit = s.settings.tiebreak;
     rows.forEach(function (r, i) { numOf[r.id] = i + 1; nameOf[r.id] = (r.player.last + ' ' + r.player.first).trim(); tb[r.id] = r.t; });
-    var cols = crit.indexOf('NBW') >= 0 ? crit : crit.concat(['NBW']), prize = s.settings.prizes.list.length ? MM.prizes.award(s, rows).total : null;
+    var cols = crit.indexOf('NBW') >= 0 ? crit : crit.concat(['NBW']), prize = s.settings.prizes.list.length ? MM.prizes.award(s, rows).total : null, tie = MM.prizes.ties(rows);
     return '<div class="table-wrap"><table class="grid standings"><thead><tr><th>#</th><th>' + t('placeCol') + '</th><th>' + t('name') + '</th><th>' + t('rank') + '</th><th>' + t('club') + '</th>' +
       cols.map(function (c) { return '<th title="' + esc(t('tbHelp_' + c)) + '">' + t('tb_' + c) + '</th>'; }).join('') +
       s.rounds.map(function (r, i) { return '<th>R' + (i + 1) + '</th>'; }).join('') + (prize ? '<th>' + t('prizeAmount') + '</th>' : '') + '</tr></thead><tbody>' +
       rows.map(function (r, i) {
         var p = r.player;
-        return '<tr><td class="muted">' + (i + 1) + '</td><td>' + r.place + '</td><td>' + esc((p.last + ' ' + p.first).trim()) + '</td><td>' + esc(p.rank) + '</td><td>' + esc(p.club) + '</td>' +
+        return '<tr><td class="muted">' + (i + 1) + '</td><td' + (tie[r.id] ? ' class="tied" title="' + esc(t('placeTied', { n: tie[r.id] })) + '"' : '') + '>' + r.place + (tie[r.id] ? '=' : '') + '</td><td>' + esc((p.last + ' ' + p.first).trim()) + '</td><td>' + esc(p.rank) + '</td><td>' + esc(p.club) + '</td>' +
           cols.map(function (c) { return '<td class="tb" title="' + esc(explain(c, r, tb, numOf)) + '">' + num(r.t[c]) + '</td>'; }).join('') +
           cells(s, r.id, numOf, nameOf).map(function (c) { return '<td class="rc">' + c + '</td>'; }).join('') +
           (prize ? '<td class="num">' + (prize[r.id] ? MM.prizesUi.money(prize[r.id], s) : '') + '</td>' : '') + '</tr>';

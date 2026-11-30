@@ -141,3 +141,4 @@ td.played { color: var(--muted); }
 td.num { text-align: right; white-space: nowrap; }
 details.pick summary { cursor: pointer; }
 .pick-list { max-height: 14em; overflow: auto; display: grid; gap: .1em; padding: .3em 0; }
+td.tied { font-weight: 600; background: var(--warn-bg); }

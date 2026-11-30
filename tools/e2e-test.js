@@ -95,11 +95,15 @@ async function run(name) {
   const [first, third] = await p(`MM.scoring.standings(MM.app.state).filter((r, i) => i === 0 || i === 2).map(r => r.id)`);
   for (const id of [first, third]) await p(`var e = $('[data-action=prize-player][data-i="1"][data-id="${id}"]'); e.checked = true; e.dispatchEvent(new Event('change', { bubbles: true })); settle().then(() => true)`);
   ok(await p(`!!$('details.pick[open]')`), 'prizes: the chosen-players list stays open while ticking');
+  await p(`var e = $('[data-action=prize-ties]'); e.value = 'full'; e.dispatchEvent(new Event('change', { bubbles: true })); settle().then(() => true)`);
+  ok(await p(`MM.app.state.settings.prizes.ties === 'full'`), 'prizes: tied players set to "full prize" from the Setup card');
+  await p(`var e = $('[data-action=prize-ties]'); e.value = 'shared'; e.dispatchEvent(new Event('change', { bubbles: true })); settle().then(() => true)`);
   await p(`MM.app.go('final'); true`); await sleep(150);
   const prizeRows = await p(`[...document.querySelectorAll('.card h3')].find(h => h.textContent === 'Prizes').parentNode.querySelectorAll('tbody tr').length`);
   const res = await p(`JSON.stringify(MM.prizes.award(MM.app.state).awards.map(a => [a.cat, a.amount, a.id === '${first}' ? 1 : a.id === '${third}' ? 3 : 0]))`);
   ok(prizeRows === 3 && res === JSON.stringify([[0, 100, 1], [0, 50, 0], [1, 30, 3]]), 'prizes: list on the Results screen; the winner keeps only the bigger prize (' + res + ')');
   ok(await p(`/100 EUR/.test($('.standings tbody tr').textContent)`), 'prizes: amount shown in the standings');
+  ok(await p(`(() => { const tie = MM.prizes.ties(MM.scoring.standings(MM.app.state)); return document.querySelectorAll('.standings td.tied').length === Object.keys(tie).length; })()`), 'standings: tied players marked "="');
 
   // EGD export: fill the header data, download, read the file back.
   await p(`['place:Brno', 'country:CZ', 'dateFrom:2026-11-29'].forEach(x => { const [f, v] = x.split(':'); MM.app.do('setMeta', { field: f, value: v }); }); settle().then(() => true)`);

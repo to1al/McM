@@ -46,7 +46,9 @@
     // 5 → 6: top group size and per-player top-group ticks.
     5: function (s) { s.settings.topGroupSize = 0; s.players.forEach(function (p) { p.topGroup = null; }); s.schema = 6; return s; },
     // 6 → 7: prize categories.
-    6: function (s) { s.settings.prizes = { currency: 'EUR', list: [] }; s.schema = 7; return s; }
+    6: function (s) { s.settings.prizes = { currency: 'EUR', list: [] }; s.schema = 7; return s; },
+    // 7 → 8: how tied players are paid.
+    7: function (s) { s.settings.prizes.ties = 'shared'; s.schema = 8; return s; }
   };
 
   /**

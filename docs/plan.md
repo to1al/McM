@@ -39,7 +39,9 @@ Last updated: 2026-11-30 (session 5: top group, registration/EGD help texts)
   Prizes (user request, modelled on prague-go-tournament.cz): `settings.prizes` {currency, list of categories: all /
   rank band / countries (in or not in) / chosen players / points}, per-category "cumulative"; non-cumulative = biggest
   only, passes to the next eligible player. Schema 7. `core/prizes.js`, `ui/prizes.js`; e2e covers it.
-  Open: fully tied players (shared place) are not splitting money yet: standings order decides.
+  Ties (schema 8): `prizes.ties` 'shared' (sum of the covered places / n) | 'full'; tied places marked "3=" in the standings.
+  Non-cumulative allocation picks, step by step, the slot that pays the most per player (shares count at their share).
+  Test flake: the first `e2e-test.js` run right after a build sometimes times out waiting for the start screen; a rerun passes.
 - **Known problems:** none failing. EGD forfeit token unverified. Paste-a-table import not built.
 - **Next session: start at** fixes from the user's answers / club tournament if any; otherwise "Later": table slips,
   then projector mode, then OpenGotha import.

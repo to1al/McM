@@ -41,7 +41,11 @@ Setup → **Prizes** → *Add a prize category*. Each category says who can win 
   the smaller one goes to the next player in that category (e.g. a woman who is 2nd takes the 2nd-place money;
   "best woman" goes to the next woman).
 
-The Results screen lists the winners and adds a prize column to the standings (also printed).
+**Tied players** (equal on every criterion) are marked `=` after their place, e.g. `3=`. Choose under the categories:
+- *share the prizes of their places*: two players tied for 1st–2nd get (1st + 2nd) / 2 each;
+- *each get the full prize*: both get the 1st prize.
+
+The Results screen lists the winners (ties marked) and adds a prize column to the standings (also printed).
 
 ## Each round
 

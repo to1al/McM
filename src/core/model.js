@@ -33,7 +33,7 @@
    *           basic minutes; overtime 'japanese' | 'canadian' | 'fischer' | 'absolute' (EGD class, M8)
    * @property {number} absentScore2  MMS for a round not played, in half points (1 = ½)
    * @property {number} byeScore2     MMS for a bye, in half points
-   * @property {{currency:string, list:PrizeCategory[]}} prizes  prize categories (core/prizes.js)
+   * @property {{currency:string, ties:string, list:PrizeCategory[]}} prizes  prize categories (core/prizes.js); ties 'shared' | 'full'
    * @property {string[][]} avoid     unwanted pairings [[idA, idB], …] (family, same household); the pairing avoids them like rematches
    *
    * @typedef {Object} PrizeCategory  (all fields always present; core/prizes.js newCategory)
@@ -80,7 +80,7 @@
    * @property {?string} result  one of RESULTS
    * @property {number} handicap  stones (0 = even game; komi then from settings)
    */
-  var SCHEMA = 7;
+  var SCHEMA = 8;
   // null = not played yet; B / W = winner; D = draw (jigo); B! / W! = win by forfeit; L = both lose; V = both win.
   var RESULTS = [null, 'B', 'W', 'D', 'B!', 'W!', 'L', 'V'];
   // MMS = MacMahon score, NBW = number of wins, SOS/SOSOS/SODOS = tie-breakers (core/scoring.js, M6).
@@ -91,7 +91,7 @@
     system: 'macmahon', topBar: '', topGroupSize: 0, bottomBar: '20k', handicap: HC_OFF, tiebreak: ['MMS', 'SOS', 'SOSOS'], komi: 6.5,
     time: { basic: 60, overtime: 'japanese', periods: 5, seconds: 30, stones: 25 },
     absentScore2: 1, byeScore2: 1, // ½ point each: as MacMahon 3.10 did in T261031D
-    prizes: { currency: 'EUR', list: [] },
+    prizes: { currency: 'EUR', ties: 'shared', list: [] },
     avoid: []
   };
   // Setup presets: only the fields they change.
@@ -187,7 +187,7 @@
   }
 
   function validatePrizes(pz, ids, e) {
-    if (!pz || !isStr(pz.currency) || !Array.isArray(pz.list)) { e.push('settings.prizes invalid'); return; }
+    if (!pz || !isStr(pz.currency) || !oneOf(pz.ties, ['shared', 'full']) || !Array.isArray(pz.list)) { e.push('settings.prizes invalid'); return; }
     var nums = function (a) { return Array.isArray(a) && a.every(function (x) { return num(x, 0, 1e9); }); };
     pz.list.forEach(function (c, i) {
       var tag = 'prize ' + (i + 1) + ': ';

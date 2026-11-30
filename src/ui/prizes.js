@@ -49,7 +49,9 @@
         }).join('') + '</tbody></table></div>';
     }
     return h + '<p><button data-action="prize-add">' + t('prizeAdd') + '</button> <label class="muted">' + t('prizeCurrency') + ' ' +
-      '<input class="small" data-action="prize-currency" value="' + esc(pz.currency) + '" maxlength="5"></label></p>' +
+      '<input class="small" data-action="prize-currency" value="' + esc(pz.currency) + '" maxlength="5"></label> <label class="muted">' + t('prizeTies') + ' ' +
+      '<select data-action="prize-ties">' + ['shared', 'full'].map(function (x) { return '<option value="' + x + '"' + (pz.ties === x ? ' selected' : '') + '>' + t('prizeTies_' + x) + '</option>'; }).join('') +
+      '</select></label></p>' +
       '<p class="muted">' + t('prizeRule') + '</p></details>';
   }
 
@@ -64,7 +66,8 @@
     res.awards.forEach(function (a) {
       var c = pz.list[a.cat], p = byId[a.id];
       h += '<tr><td>' + esc(c.name || t('prizeWho_' + c.who)) + (c.cumulative ? ' <small class="muted">+</small>' : '') + '</td><td class="muted">' +
-        (c.who === 'wins' ? t('prizeWinsN', { n: c.wins[a.pos] }) : (a.pos + 1) + '.') + '</td><td>' + esc((p.last + ' ' + p.first).trim()) + '</td><td class="num">' + money(a.amount, s) + '</td></tr>';
+        (c.who === 'wins' ? t('prizeWinsN', { n: c.wins[a.pos] }) : (a.pos + 1) + '.') + '</td><td>' + esc((p.last + ' ' + p.first).trim()) +
+        (a.tie ? ' <span class="chip warn" title="' + esc(t('prizeTieHelp_' + pz.ties)) + '">' + t('prizeTie', { n: a.tie }) + '</span>' : '') + '</td><td class="num">' + money(a.amount, s) + '</td></tr>';
     });
     var sum = Object.keys(res.total).reduce(function (x, k) { return x + res.total[k]; }, 0);
     return h + '</tbody></table><p class="muted">' + t('prizesTotal', { sum: money(sum, s) }) + '</p></div>';
@@ -79,6 +82,7 @@
   }
   on('prize-add', function () { change(function (pz) { pz.list.push(MM.prizes.newCategory('all')); }); });
   on('prize-remove', function (el) { change(function (pz) { pz.list.splice(+el.dataset.i, 1); }); });
+  on('prize-ties', function (el) { change(function (pz) { pz.ties = el.value; }); });
   on('prize-currency', function (el) { change(function (pz) { pz.currency = el.value.trim(); }); });
   on('prize-player', function (el) {
     openPick = +el.dataset.i;
