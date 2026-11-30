@@ -11,7 +11,11 @@ highlighted button always shows the next thing to do.
    To just look around, use **Try a sample tournament** (it stays in this browser).
 2. **Setup.** Name, place + host country (2 letters, e.g. CZ), dates, number of rounds, thinking time.
    Start from a preset (Standard MacMahon, Swiss, Club with handicap) and change what you need.
-   *Advanced settings* holds the system, bars, handicap, komi, overtime, scores for byes and missed rounds,
+   **Top group:** pick a rank (e.g. 7d) and, if that is too few players, a size (e.g. 16): the strongest players
+   below that rank are added (by rank, then EGD rating). On the Players screen the **Top** column shows who is in;
+   tick or untick a player to move them in or out (an unticked player starts one point below the group).
+   The size is applied when round 1 is paired; after that only the ticks change the group.
+   *Advanced settings* holds the system, bottom bar, handicap, komi, overtime, scores for byes and missed rounds,
    and the placement order (usually MMS → SOS → SOSOS). Every field has a short explanation.
 3. **Players.**
    - Load the EGD player list once: download [`allworld_lp.zip`](https://www.europeangodatabase.eu/EGD/EGD_2_0/downloads/allworld_lp.zip) from europeangodatabase.eu

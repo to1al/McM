@@ -65,6 +65,13 @@
       s.meta.rounds = pr.rounds;
       Object.keys(pr.settings).forEach(function (k) { s.settings[k] = JSON.parse(JSON.stringify(pr.settings[k])); });
     },
+    // value true/false; when it equals the automatic choice the tick goes back to automatic (null).
+    setTopGroup: function (s, a) {
+      var p = s.players.find(function (x) { return x.id === a.id; });
+      if (!p) fail('unknown player');
+      p.topGroup = null;
+      if (MM.topGroup.autoValue(s, a.id) !== !!a.value) p.topGroup = !!a.value;
+    },
     removePlayer: function (s, a) {
       if (inAnyRound(s, a.id)) fail('player has games; withdraw instead');
       s.players = s.players.filter(function (x) { return x.id !== a.id; });
@@ -72,6 +79,7 @@
     },
     // pairs: [[blackId, whiteId, handicap?], …]; the pairing (core/round.js) produces them.
     addRound: function (s, a) {
+      MM.topGroup.freeze(s); // before round 1: the players filled in by size become ticks (core/top-group.js)
       s.rounds.push({
         pairs: (a.pairs || []).map(function (p, i) { return { board: i + 1, black: p[0], white: p[1], result: null, handicap: p[2] || 0 }; }),
         byes: (a.byes || []).slice()

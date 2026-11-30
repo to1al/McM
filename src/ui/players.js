@@ -15,12 +15,12 @@
       '<datalist id="rank-list">' + MM.rank.all().map(function (r) { return '<option value="' + r + '">'; }).join('') + '</datalist>';
     if (!s.players.length) return h + '<p class="muted">' + t('noPlayersYet') + '</p>';
 
-    var counts = [];
+    var top = s.settings.system === 'macmahon' && s.settings.topBar ? MM.topGroup.members(s) : null, counts = [];
     for (k = 1; k <= n; k++) counts.push(MM.round.participants(s, k).length);
     h += '<div class="table-wrap"><table class="grid players"><thead><tr><th>#</th>' +
       FIELDS.map(function (f) { return '<th>' + t(f[1]) + '</th>'; }).join('') +
       range(n).map(function (k) { return '<th class="rnd" title="' + t('playsRound', { n: k }) + '">R' + k + '<small>' + counts[k - 1] + (counts[k - 1] % 2 ? ' ' + t('byeShort') : '') + '</small></th>'; }).join('') +
-      '<th>GoR</th><th></th></tr></thead><tbody>';
+      (top ? '<th title="' + t('topGroupColHelp') + '">' + t('topGroupCol') + '</th>' : '') + '<th>GoR</th><th></th></tr></thead><tbody>';
     s.players.forEach(function (p, i) {
       var w = warn[p.id].filter(function (c) { return c !== 'noPin'; });
       h += '<tr' + (w.length ? ' class="has-warn"' : '') + '><td>' + (i + 1) + '</td>' + FIELDS.map(function (f) {
@@ -30,7 +30,7 @@
         // Paired rounds show what happened; future rounds are tick boxes (ticked = plays).
         if (k <= paired) return '<td class="rnd played" title="' + t('roundPaired') + '">' + playedMark(s, p.id, k) + '</td>';
         return '<td class="rnd"><input type="checkbox" data-action="skip" data-id="' + p.id + '" data-round="' + k + '"' + (p.skip.indexOf(k) < 0 ? ' checked' : '') + '></td>';
-      }).join('') + '<td class="muted">' + (p.rating === null ? '' : p.rating) + '</td><td>' + w.map(function (c) { return '<span class="chip warn">' + t('pw_' + c) + '</span>'; }).join(' ') +
+      }).join('') + (top ? topCell(p, top[p.id]) : '') + '<td class="muted">' + (p.rating === null ? '' : p.rating) + '</td><td>' + w.map(function (c) { return '<span class="chip warn">' + t('pw_' + c) + '</span>'; }).join(' ') +
         (games[p.id] ? (paired < n && !withdrawn(p, paired, n) ? ' <button class="link" data-action="withdraw" data-id="' + p.id + '">' + t('withdraw') + '</button>' : withdrawn(p, paired, n) && paired < n ? ' <span class="chip">' + t('withdrawn') + '</span>' : '')
           : ' <button class="link" data-action="remove-player" data-id="' + p.id + '">' + t('remove') + '</button>') + '</td></tr>';
     });
@@ -39,6 +39,13 @@
     if (sum.noPin) h += '<p class="muted">' + t('noPinNote', { n: sum.noPin }) + '</p>';
     return h;
   };
+
+  // Top group tick: why = 'bar' | 'tick' | 'auto' | undefined (out). Unticking a player = out of the group.
+  function topCell(p, why) {
+    var tip = t(why ? 'topWhy_' + why : p.topGroup === false ? 'topWhy_out' : 'topWhy_no');
+    return '<td class="rnd" title="' + esc(tip) + '"><input type="checkbox" data-action="top-group" data-id="' + p.id + '"' + (why ? ' checked' : '') + '>' +
+      (p.topGroup !== null ? ' <small class="muted">' + t('topManual') + '</small>' : '') + '</td>';
+  }
 
   // ✓ played, B bye, – not playing (absent / joined later).
   function playedMark(s, id, k) {
@@ -59,6 +66,7 @@
     var v = el.dataset.field === 'country' ? el.value.trim().toUpperCase() : el.value;
     MM.app.do('editPlayer', { id: el.dataset.id, field: el.dataset.field, value: v });
   });
+  on('top-group', function (el) { MM.app.do('setTopGroup', { id: el.dataset.id, value: el.checked }); });
   on('skip', function (el) { MM.app.do('setSkip', { id: el.dataset.id, round: +el.dataset.round, skip: !el.checked }); });
   on('remove-player', function (el) {
     var p = MM.app.state.players.find(function (x) { return x.id === el.dataset.id; });

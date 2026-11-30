@@ -6,17 +6,18 @@
 
   /**
    * Starting MMS ×2. Swiss: everyone 0. MacMahon: rank, clamped to the bars, + 21 (1k = 20, 1d = 21),
-   * plus the player's mmsAdjust (organiser's top group / super bar).
+   * members of the top group (core/top-group.js) start at the top bar, players unticked out of it one point lower, plus the player's mmsAdjust (3.x super bar).
    */
-  function initial2(player, settings) {
+  function initial2(player, settings, inTop) {
     if (settings.system === 'swiss') return 0;
-    return 2 * (barred(player, settings) + 21 + (player.mmsAdjust || 0));
+    return 2 * (barred(player, settings, inTop) + 21 + (player.mmsAdjust || 0));
   }
-  function barred(player, settings) {
+  function barred(player, settings, inTop) {
     var v = MM.rank.parse(player.rank);
     if (v === null) v = -30;
     var top = settings.topBar ? MM.rank.parse(settings.topBar) : null, bottom = settings.bottomBar ? MM.rank.parse(settings.bottomBar) : null;
-    if (top !== null && v > top) v = top;
+    if (top !== null && (v > top || inTop)) v = top;
+    if (top !== null && inTop === false && v >= top) v = top - 1; // unticked out of the top group
     if (bottom !== null && v < bottom) v = bottom;
     return v;
   }
@@ -36,10 +37,10 @@
    * @returns {Object<string, {mms2:number, initial2:number, wins:number, games:number, byes:number, absent:number, colourBal:number, opponents:string[]}>}
    */
   function scores(state, upTo) {
-    var st = state.settings, out = {};
+    var st = state.settings, out = {}, top = MM.topGroup.members(state);
     if (upTo == null) upTo = state.rounds.length;
     state.players.forEach(function (p) {
-      var i = initial2(p, st);
+      var i = initial2(p, st, !!top[p.id]);
       out[p.id] = { mms2: i, initial2: i, wins: 0, games: 0, byes: 0, absent: 0, colourBal: 0, opponents: [] };
     });
     for (var r = 0; r < upTo; r++) {

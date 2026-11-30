@@ -15,7 +15,7 @@ director does next**, not around menus.
 
 ## Screens
 1. **Setup** — presets (Standard MacMahon 5 rounds / Swiss / Club with handicap); only essentials
-   up front (name, place, dates, rounds, time, top bar); "Advanced" section with plain-language help.
+   up front (name, place, dates, rounds, time, top group = rank + size; per-player ticks on Players); "Advanced" section with plain-language help.
 2. **Players** — single search box over EGD list (type-ahead, Enter adds), add non-EGD player
    in same box, inline-editable table, round-participation checkbox grid, inline warnings
    (duplicates, missing rank/PIN).

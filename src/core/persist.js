@@ -42,7 +42,9 @@
     // 3 → 4: unwanted pairings.
     3: function (s) { s.settings.avoid = []; s.schema = 4; return s; },
     // 4 → 5: host country for the EGD file.
-    4: function (s) { s.meta.country = ''; s.schema = 5; return s; }
+    4: function (s) { s.meta.country = ''; s.schema = 5; return s; },
+    // 5 → 6: top group size and per-player top-group ticks.
+    5: function (s) { s.settings.topGroupSize = 0; s.players.forEach(function (p) { p.topGroup = null; }); s.schema = 6; return s; }
   };
 
   /**

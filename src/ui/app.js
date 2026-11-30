@@ -25,7 +25,7 @@
     return { ok: true };
   };
   // Changes that may reorder rounds already played (settings, ranks): the user is told how many players moved.
-  var MOVES_STANDINGS = ['setSetting', 'applyPreset', 'editPlayer'];
+  var MOVES_STANDINGS = ['setSetting', 'applyPreset', 'editPlayer', 'setTopGroup'];
   function commit(next, cp) {
     undoStack.push(app.state);
     if (undoStack.length > UNDO_MAX) undoStack.shift();

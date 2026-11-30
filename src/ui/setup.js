@@ -1,4 +1,4 @@
-// ui/setup.js: Setup screen: presets, essentials (name, place, dates, rounds, time, top bar), Advanced with plain-language help (incl. placement order). Exports: MM.screens.setup(state).
+// ui/setup.js: Setup screen: presets, essentials (name, place, dates, rounds, time, top group), Advanced with plain-language help (incl. placement order). Exports: MM.screens.setup(state).
 (function () {
   'use strict';
   var MM = globalThis.MM = globalThis.MM || {};
@@ -17,6 +17,19 @@
   function row(label, control, help) {
     return '<label class="field"><span class="lbl">' + label + '</span><span class="ctl">' + control + '</span>' + (help ? '<span class="help">' + help + '</span>' : '') + '</label>';
   }
+  // Top group: rank (the bar) + optional size, filled before round 1 (core/top-group.js); ticks are on the Players screen.
+  function topGroupControl(s) {
+    var st = s.settings, h = select('setting', 'topBar', st.topBar, rankOptions(t('noBar')));
+    if (!st.topBar) return h;
+    return h + ' ' + t('topGroupStronger') + ' ' + input('setting', 'topGroupSize', st.topGroupSize || '', 'int',
+      ' type="number" min="0" class="small" placeholder="–"' + (s.rounds.length ? ' disabled title="' + t('topGroupSizeFixed') + '"' : '')) + ' ' + t('topGroupPlayers');
+  }
+  function topGroupNow(s) {
+    if (!s.settings.topBar) return '';
+    var m = MM.topGroup.members(s), ids = Object.keys(m), more = ids.filter(function (k) { return m[k] !== 'bar'; }).length;
+    return '<br><b>' + t('topGroupNow', { n: ids.length, rank: s.settings.topBar, bar: ids.length - more, more: more }) + '</b>' +
+      (s.rounds.length && s.settings.topGroupSize ? ' ' + t('topGroupSizeFixed') : '');
+  }
   function rankOptions(noneLabel) { return [['', noneLabel]].concat(MM.rank.all().map(function (r) { return [r, r]; })); }
 
   MM.screens.setup = function (s) {
@@ -32,7 +45,7 @@
       row(t('dates'), input('meta', 'dateFrom', m.dateFrom, 'str', ' type="date"') + ' – ' + input('meta', 'dateTo', m.dateTo, 'str', ' type="date"')) +
       row(t('roundsCount'), input('meta', 'rounds', m.rounds, 'int', ' type="number" min="' + Math.max(1, s.rounds.length) + '" max="30"')) +
       row(t('timeBasic'), input('setting', 'time.basic', tm.basic, 'int', ' type="number" min="0" max="600"') + ' ' + t('minutes')) +
-      (st.system === 'macmahon' ? row(t('topBar'), select('setting', 'topBar', st.topBar, rankOptions(t('noBar'))), t('topBarHelp')) : '') +
+      (st.system === 'macmahon' ? row(t('topBar'), topGroupControl(s), t('topBarHelp') + topGroupNow(s)) : '') +
       '</div>';
     h += '<details class="card"><summary>' + t('advanced') + '</summary><div class="form">' +
       row(t('system'), select('setting', 'system', st.system, [['macmahon', 'MacMahon'], ['swiss', t('swiss')]]), t('systemHelp')) +
@@ -90,6 +103,7 @@
   var on = function (n, f) { MM.app.on(n, f); };
   on('set', function (el) {
     var v = el.value, type = el.dataset.type;
+    if (el.dataset.field === 'topGroupSize' && !v.trim()) v = '0';
     if (type === 'int' || type === 'num' || el.dataset.field === 'absentScore2' || el.dataset.field === 'byeScore2') {
       v = type === 'num' ? parseFloat(v) : parseInt(v, 10);
       if (!isFinite(v)) { MM.app.notify(t('numberNeeded'), 'warn'); MM.app.render(); return; }

@@ -23,7 +23,8 @@
    *
    * @typedef {Object} Settings  (defaults: SETTINGS; presets: PRESETS)
    * @property {string} system     'macmahon' | 'swiss'
-   * @property {string} topBar     rank; stronger players start at this rank's MMS. '' = no bar
+   * @property {string} topBar     rank; players this strong or stronger form the top group and start at this rank's MMS. '' = no bar
+   * @property {number} topGroupSize  fill the top group up to this many players before round 1 (core/top-group.js); 0 = rank only
    * @property {string} bottomBar  rank; weaker players start at this rank's MMS. '' = no bar
    * @property {Handicap} handicap
    * @property {string[]} tiebreak  placement order, from TIEBREAKS (first = main score), e.g. ['MMS','SOS','SOSOS']
@@ -52,7 +53,8 @@
    * @property {number[]} skip   rounds (1-based) the player will not play
    * @property {?number} rating   EGD GoR, or null
    * @property {boolean} preliminary  registered but not confirmed yet
-   * @property {number} mmsAdjust  added to the starting MMS (organiser's top group; MacMahon "super bar" = +1)
+   * @property {number} mmsAdjust  added to the starting MMS (MacMahon 3.x "super bar" import = +1)
+   * @property {?boolean} topGroup  organiser's tick: true = in the top group, false = out, null = automatic
    *
    * @typedef {Object} Round
    * @property {Pair[]} pairs
@@ -65,7 +67,7 @@
    * @property {?string} result  one of RESULTS
    * @property {number} handicap  stones (0 = even game; komi then from settings)
    */
-  var SCHEMA = 5;
+  var SCHEMA = 6;
   // null = not played yet; B / W = winner; D = draw (jigo); B! / W! = win by forfeit; L = both lose; V = both win.
   var RESULTS = [null, 'B', 'W', 'D', 'B!', 'W!', 'L', 'V'];
   // MMS = MacMahon score, NBW = number of wins, SOS/SOSOS/SODOS = tie-breakers (core/scoring.js, M6).
@@ -73,7 +75,7 @@
   var HC_OFF = { on: false, reduction: 0, limit: 9, below: '', by: 'mms' };
 
   var SETTINGS = {
-    system: 'macmahon', topBar: '', bottomBar: '20k', handicap: HC_OFF, tiebreak: ['MMS', 'SOS', 'SOSOS'], komi: 6.5,
+    system: 'macmahon', topBar: '', topGroupSize: 0, bottomBar: '20k', handicap: HC_OFF, tiebreak: ['MMS', 'SOS', 'SOSOS'], komi: 6.5,
     time: { basic: 60, overtime: 'japanese', periods: 5, seconds: 30, stones: 25 },
     absentScore2: 1, byeScore2: 1, // ½ point each: as MacMahon 3.10 did in T261031D
     avoid: []
@@ -106,6 +108,7 @@
     p.rating = f.rating == null || f.rating === '' ? null : +f.rating;
     p.preliminary = !!f.preliminary;
     p.mmsAdjust = f.mmsAdjust || 0;
+    p.topGroup = typeof f.topGroup === 'boolean' ? f.topGroup : null;
     return p;
   }
 
@@ -141,6 +144,7 @@
       if (p.rating !== null && !num(p.rating, -2000, 4000)) e.push(p.id + '.rating must be a number or empty');
       if (typeof p.preliminary !== 'boolean') e.push(p.id + '.preliminary must be true/false');
       if (!Number.isInteger(p.mmsAdjust) || Math.abs(p.mmsAdjust) > 30) e.push(p.id + '.mmsAdjust must be a whole number');
+      if (p.topGroup !== null && typeof p.topGroup !== 'boolean') e.push(p.id + '.topGroup must be true/false/empty');
     });
     var av = s.settings && s.settings.avoid;
     if (!Array.isArray(av) || !av.every(function (x) { return Array.isArray(x) && x.length === 2 && x[0] !== x[1] && ids[x[0]] && ids[x[1]]; }))
@@ -181,6 +185,7 @@
     ['topBar', 'bottomBar'].forEach(function (k) {
       if (!isStr(st[k]) || (st[k] && MM.rank && !MM.rank.valid(st[k]))) e.push('settings.' + k + ' must be a rank or empty');
     });
+    if (!Number.isInteger(st.topGroupSize) || st.topGroupSize < 0 || st.topGroupSize > 9999) e.push('settings.topGroupSize must be a whole number ≥ 0');
     if (!num(st.komi, -50, 50)) e.push('settings.komi must be a number');
     var t = st.time;
     if (!t || !num(t.basic, 0, 600) || !oneOf(t.overtime, ['japanese', 'canadian', 'fischer', 'absolute']) ||
