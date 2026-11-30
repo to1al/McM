@@ -57,6 +57,9 @@ they **never block** entering results.
 6. Restart the PC, Continue: the file permission is restored with one click.
 7. A forced invalid state (test hook) is refused, and the last good copy stays.
 8. Old-schema file opens: it is migrated, and a checkpoint was written before.
+9. Start screen → *Remove…* (old tournaments): the browser copy is downloaded as a `…-removed.mcm.json` backup
+   first, then the browser copy, its versions and checkpoints are deleted. A tournament file in a folder is never
+   touched. Covered by `tools/browser-test.js`.
 
 ## To verify in M0 (browser facts not yet confirmed for file:// pages)
 Test page: `tools/storage-test.html` (and its copy `dist/storage-test.html`).

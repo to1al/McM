@@ -4,7 +4,7 @@ Last updated: 2026-11-30 (session 5: top group, registration/EGD help texts)
 
 ## Decisions (final)
 - **Build our own** zero-install, offline, single-file HTML app (not Pairgoth).
-- Modular `src/` (classic scripts, global `MM`) → `tools/build.js` → `dist/macmahon.html`.
+- Modular `src/` (classic scripts, global `MM`) → `tools/build.js` → `dist/McM.html`.
   (ES modules are blocked on file:// in Chrome, so classic scripts are required.)
 - Reuse from Pairgoth (Apache-2.0, credit in `NOTICE`): pairing weights/criteria, EGF export
   format, MacMahon 3.9 import logic. Matching = port of mattkrick's MIT JS mwmatching. See reference.md.
@@ -49,6 +49,11 @@ Last updated: 2026-11-30 (session 5: top group, registration/EGD help texts)
   `core/xlsx.js`, checked opening in real Excel via COM): round pairings, standings, player list. Print row moved to its
   own line (🖨 / ⬇), player list printable. `tools/cdp.js` ev.screenshot() for looking at screens.
   User's real tournament (27 players) has many players without rank: bye/seeding among them falls back to entry order.
+  Publishing prep: real tournament results moved to tests/fixtures/private/ (gitignored; tests skip without them,
+  tests/real.js); registration fixture anonymised + renamed registration-sample.reg.html, EGD list sample anonymised
+  (invented names, PINs 29xxxxxx). App file renamed dist/McM.html. Start screen "Remove…" = backup download, then
+  delete from browser (saving.md #9). Credits: MIT, About card, NOTICE. Not yet on GitHub (user must `gh auth login`;
+  then rewrite history: anonymise + drop private files + no-reply e-mail, push public, Release v0.9.0 with McM.html).
   Asked but not built: "must not play each other" for chosen rounds only (user's "yes" was ambiguous); absences
   question options (arrival after pairing is covered by replacement; points by reason partly by no-show).
 - **Known problems:** none failing. EGD forfeit token unverified. Paste-a-table import not built.

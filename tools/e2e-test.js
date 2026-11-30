@@ -4,7 +4,7 @@ const fs = require('fs'), path = require('path'), os = require('os');
 const { launch, exeFor, sleep } = require('./cdp');
 require('./build').build();
 
-const APP = 'file:///' + path.join(__dirname, '..', 'dist', 'macmahon.html').replace(/\\/g, '/');
+const APP = 'file:///' + path.join(__dirname, '..', 'dist', 'McM.html').replace(/\\/g, '/');
 let failures = 0;
 const ok = (cond, msg) => { console.log((cond ? '  PASS ' : '  FAIL ') + msg); if (!cond) failures++; };
 const ROUNDS = 5;

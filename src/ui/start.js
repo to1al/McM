@@ -1,4 +1,4 @@
-// ui/start.js: start screen: continue a tournament (one click), new, open file, restore (versions, checkpoints, backup folder), copy conflicts. Exports: MM.start.{render, refresh}.
+// ui/start.js: start screen: continue a tournament (one click), new, open file, restore (versions, checkpoints, backup folder), copy conflicts, remove old tournaments (backup downloaded first). Exports: MM.start.{render, refresh}.
 (function () {
   'use strict';
   var MM = globalThis.MM = globalThis.MM || {};
@@ -23,7 +23,10 @@
       h += '<ul class="t-list">' + v.list.map(function (e, i) {
         return '<li><button class="primary" data-action="resume" data-id="' + esc(e.id) + '">' + t('continueT', { name: esc(e.name || t('unnamed')) }) + '</button>' +
           ' <span class="muted">' + t('tSummary', { round: e.round, time: when(e.savedAt), rev: e.rev }) + '</span>' +
-          ' <button class="link" data-action="versions" data-i="' + i + '">' + t('versions') + '</button></li>';
+          ' <button class="link" data-action="versions" data-i="' + i + '">' + t('versions') + '</button>' +
+          (v.confirmRemove === e.id
+            ? '<div class="note warn">' + t('removeAsk', { name: esc(e.name || t('unnamed')) }) + ' <button class="danger" data-action="remove-t" data-i="' + i + '">' + t('removeDo') + '</button> <button data-action="remove-cancel">' + t('cancel') + '</button></div>'
+            : ' <button class="link" data-action="remove-ask" data-i="' + i + '">' + t('removeT') + '</button>') + '</li>';
       }).join('') + '</ul>';
     } else h += '<p class="muted">' + t('noTournaments') + '</p>';
     h += '<div class="card"><h3>' + t('newTournament') + '</h3>' +
@@ -92,6 +95,23 @@
     var name = (document.getElementById('new-name').value || '').trim();
     if (!name) { MM.app.notify(t('nameNeeded'), 'warn'); return; }
     return MM.load.create(name).then(handle);
+  });
+  // Remove a tournament from this browser (old data): its full copy is downloaded first, so nothing is lost
+  // (docs/saving.md); a tournament file in a folder is never touched.
+  on('remove-ask', function (el) { v.confirmRemove = v.list[+el.dataset.i].id; MM.app.render(); });
+  on('remove-cancel', function () { v.confirmRemove = null; MM.app.render(); });
+  on('remove-t', function (el) {
+    var e = v.list[+el.dataset.i];
+    return MM.idb.getCurrent(e.id).then(function (cur) {
+      if (!cur || !cur.text) throw new Error(t('removeNoCopy'));
+      var rec = JSON.parse(cur.text), name = MM.persist.checkpointName(rec.state, rec.rev, 'removed', Date.now());
+      MM.files.download(name, cur.text, 'application/json');
+      return MM.idb.remove(e.id).then(function () {
+        v.confirmRemove = null;
+        MM.app.notify(t('removedT', { name: e.name || t('unnamed'), file: name }), 'info');
+        return start.refresh();
+      });
+    });
   });
   on('open-file', function () { return MM.load.openFile().then(handle); });
   on('sample', function () { return MM.sample.create().then(handle); });

@@ -10,7 +10,7 @@ and no internet needed. It replaces MacMahon 3.10 (Java), with the focus on easy
 
 ## For users
 
-1. Open `dist/macmahon.html` in your browser.
+1. Open `dist/McM.html` in your browser.
 2. Follow the step bar: **Setup → Players → Round 1…N → Results & EGD**.
    The highlighted button always shows the next thing to do.
 3. Players: load the EGD player list once (file picker), then type a name to add a player.
@@ -78,8 +78,10 @@ src/ui/     SCREENS: DOM only, call core/, never compute scores themselves
   i18n.js + lang/en.js, lang/pl.js   all visible text lives here
 tests/       run.js (runner: loads core/, then *.test.js) + node tests for core/
              egd-results.js (parse EGD results files) · replay.js + metrics.js (our pairing vs a real one)
-             fixtures/: real EGD files T261031D (MacMahon 3.10), T250111F + T260117M (Dutch Ch.), E140727A (EGC 2014, 458 players)
-tools/build.js   inlines everything into dist/macmahon.html
+             real.js: real tournaments in fixtures/private/ (NOT in git): tests run when present, else skipped
+             fixtures/: invented data only (EGD list sample, a registration page, Pairgoth's MacMahon 3.9 sample)
+             fixtures/private/: T261031D (MacMahon 3.10), T250111F + T260117M (Dutch Ch.), E140727A (EGC 2014)
+tools/build.js   inlines everything into dist/McM.html
 tools/check.js   runs tests + build + lint (the one command to run)
 tools/browser-test.js    headless Chrome+Edge test of the saving checklist (run after saving/ui changes)
 tools/e2e-test.js        headless Chrome+Edge: a whole 5-round tournament through the UI (run after round/results UI changes)
@@ -118,8 +120,9 @@ docs/        plan.md (status/next step) · saving.md (data safety) · design.md 
    returns the cost breakdown, which feeds the UI's "why this pairing?" and debugging.
 5. **Deterministic.** Any randomness is seeded from the tournament, so the same input always
    gives the same pairing. That makes tests and bug reports reproducible.
-6. **Fixture tests.** `tests/fixtures/` holds real data (T261031D EGD results, the EGD list sample,
-   a go-tournaments.eu page, a MacMahon 3.9 XML sample). Core changes must keep them passing.
+6. **Fixture tests.** `tests/fixtures/` holds invented data only (people renamed); real tournament results
+   stay in `tests/fixtures/private/`, which is never committed. On a computer that has them, the comparisons
+   with MacMahon 3.10 and other real tournaments run; elsewhere they are skipped. Core changes must keep them passing.
 
 ### Conventions
 - Plain JavaScript, no framework, no npm dependencies. Classic scripts sharing one global `MM`
@@ -130,7 +133,7 @@ docs/        plan.md (status/next step) · saving.md (data safety) · design.md 
 - `core/` functions take data and return data, with no side effects. That makes them easy to test and safe to edit.
 - Data shapes are documented once, as JSDoc `@typedef` comments at the top of `core/model.js`.
   Read that instead of guessing.
-- One check command: `node tools/check.js`. It runs the tests, builds `dist/macmahon.html`,
+- One check command: `node tools/check.js`. It runs the tests, builds `dist/McM.html`,
   fails if a file lacks its header line, and warns if a file exceeds ~250 lines.
   After changing saving/loading (`ui/save.js`, `load.js`, `store-*.js`, `app.js`, `core/persist.js`), also run
   `node tools/browser-test.js` (headless Chrome + Edge, ~1 min).

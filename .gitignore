@@ -4,3 +4,5 @@ macmahon-3.10/
 dist/
 # Local Claude settings
 .claude/settings.local.json
+# Real tournament results (tests use them when present; never published)
+tests/fixtures/private/

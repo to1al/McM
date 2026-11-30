@@ -40,9 +40,10 @@ test('pairing: refuses weights that would lose integer precision', () => {
   assert.throws(() => MM.pairing.pairRound(ps, { played, w }), /precision/);
 });
 
-const parsed = parse(fs.readFileSync(path.join(__dirname, 'fixtures', 'T261031D.egd.txt'), 'latin1'));
+const { realTest } = require('./real');
 
-test('T261031D: EGD file parses and is consistent', () => {
+
+realTest('T261031D: EGD file parses and is consistent', ['T261031D'], parsed => {
   assert.strictEqual(parsed.players.length, 91);
   assert.strictEqual(parsed.rounds.length, 5);
   for (const p of parsed.players) {
@@ -54,7 +55,7 @@ test('T261031D: EGD file parses and is consistent', () => {
   parsed.rounds.forEach(r => assert.strictEqual(r.pairs.length * 2 + r.absent.length, 91));
 });
 
-test('T261031D: our pairing of every round is as good as MacMahon 3.10\'s', () => {
+realTest('T261031D: our pairing of every round is as good as MacMahon 3.10\'s', ['T261031D'], parsed => {
   const rs = replay(parsed), sum = (who, k) => rs.reduce((a, r) => a + r[who][k], 0);
   for (const r of rs) {
     assert.strictEqual(r.ours.rematches, 0, 'round ' + r.round + ' rematch');
@@ -70,8 +71,7 @@ test('T261031D: our pairing of every round is as good as MacMahon 3.10\'s', () =
 // 2026 (69, handicap games), EGC 2014 main (458 players, 10 rounds). Real pairings may contain rematches
 // (organiser's choice or a corrected file), so we compare totals and the worst gap per round.
 for (const [file, players, rounds] of [['T250111F', 59, 7], ['T260117M', 69, 7], ['E140727A', 458, 10]]) {
-  test(file + ': our pairing is as good as the real one (no rematch, totals, worst gap per round)', () => {
-    const p = parse(fs.readFileSync(path.join(__dirname, 'fixtures', file + '.egd.txt'), 'latin1'));
+  realTest(file + ': our pairing is as good as the real one (no rematch, totals, worst gap per round)', [file], p => {
     assert.strictEqual(p.players.length, players);
     assert.strictEqual(p.rounds.length, rounds);
     const rs = replay(p), sum = (who, k) => rs.reduce((a, r) => a + r[who][k], 0);

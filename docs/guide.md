@@ -1,7 +1,7 @@
 # McM user guide
 
 McM runs a Go tournament (MacMahon or Swiss) on one computer, with no install and no internet:
-open `macmahon.html` in **Edge or Chrome**. The step bar at the top shows where you are; the
+open `McM.html` in **Edge or Chrome**. The step bar at the top shows where you are; the
 highlighted button always shows the next thing to do.
 
 ## Before the tournament

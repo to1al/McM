@@ -4,12 +4,11 @@ const assert = require('assert');
 const fs = require('fs'), path = require('path');
 const { parse } = require('./egd-results');
 const { toState: fromEgd } = require('./replay');
+const { real, realTest } = require('./real');
 const A = (s, n, p) => MM.actions.apply(s, n, p);
 
 
-const parsed = parse(fs.readFileSync(path.join(__dirname, 'fixtures', 'T261031D.egd.txt'), 'latin1'));
-
-test('T261031D: MMS, SOS, SOSOS and the order of the standings equal MacMahon 3.10\'s', () => {
+realTest('T261031D: MMS, SOS, SOSOS and the order of the standings equal MacMahon 3.10\'s', ['T261031D'], parsed => {
   const s = fromEgd(parsed), tb = MM.scoring.tiebreaks(s);
   parsed.players.forEach((p, i) => {
     const t = tb[s.players[i].id];
@@ -63,9 +62,9 @@ test('standings: order follows settings.tiebreak; placesChanged counts moved pla
 // Three more real tournaments, made by other programs (Dutch Championships 2025/2026, EGC 2014: 586 players).
 // They score rounds without a game their own way (e.g. a bye as a win), and the EGD file does not say how, so only
 // players whose own games and opponents' games were all played can be compared: their SOS must match exactly.
-test('SOS equals three other real tournaments wherever every game was played', () => {
+realTest('SOS equals three other real tournaments wherever every game was played', ['T250111F', 'T260117M', 'E140727A'], () => {
   for (const [f, col, min] of [['T250111F', 2, 2], ['T260117M', 2, 3], ['E140727A', 2, 25]]) {
-    const P = parse(fs.readFileSync(path.join(__dirname, 'fixtures', f + '.egd.txt'), 'latin1'));
+    const P = real(f);
     const s = fromEgd(P), tb = MM.scoring.tiebreaks(s), byPlace = new Map(P.players.map(p => [p.place, p]));
     const allPlayed = p => p.games.every(g => g) && p.games.every(g => byPlace.get(g.opp).games.every(x => x));
     let n = 0;

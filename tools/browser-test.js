@@ -1,11 +1,11 @@
-// tools/browser-test.js: headless Chrome+Edge test of the saving checklist (docs/saving.md) on dist/macmahon.html via file://. Run: node tools/browser-test.js [chrome|edge]. Native pickers are replaced by stubs / fakes.
+// tools/browser-test.js: headless Chrome+Edge test of the saving checklist (docs/saving.md) on dist/McM.html via file://. Run: node tools/browser-test.js [chrome|edge]. Native pickers are replaced by stubs / fakes.
 'use strict';
 const fs = require('fs'), path = require('path'), os = require('os');
 const { launch, exeFor, sleep } = require('./cdp');
 require('./build').build();
 ['mm', 'model', 'actions', 'persist'].forEach(f => require('../src/core/' + f + '.js'));
 
-const APP = 'file:///' + path.join(__dirname, '..', 'dist', 'macmahon.html').replace(/\\/g, '/');
+const APP = 'file:///' + path.join(__dirname, '..', 'dist', 'McM.html').replace(/\\/g, '/');
 let failures = 0;
 const ok = (cond, msg) => { console.log((cond ? '  PASS ' : '  FAIL ') + msg); if (!cond) failures++; };
 
@@ -196,6 +196,23 @@ async function run(name) {
   ok(await p(`out.kind === 'conflict' && out.newer.source === 'file'`), 'newer file from another PC → user is asked: ' + await p(`JSON.stringify({k: out.kind, n: out.notes, rev: MM.save.session() && MM.save.session().rev, f: JSON.parse(dir.entries['fake-cup.mcm.json'].text).rev})`));
   await p(`MM.load.finish(out.newer, out.ctx)`);
   ok(await p(`MM.app.state.players.some(p => p.first === 'Other PC')`), 'choosing the file opens its content');
+
+  console.log('#9 remove an old tournament from the browser');
+  const rmRev = await p('MM.save.session().rev');
+  await idle(p);
+  await p(`MM.app.close(); true`);
+  await p.waitFor(`!!document.querySelector('[data-action=remove-ask]')`);
+  const rmI = await p(`MM.start && [...document.querySelectorAll('[data-action=resume]')].findIndex(b => b.dataset.id === ${JSON.stringify(id)})`);
+  await p(`document.querySelectorAll('[data-action=remove-ask]')[${rmI}].click(); true`);
+  await p.waitFor(`!!document.querySelector('[data-action=remove-t]')`);
+  const fileBefore = await p(`dir.entries['fake-cup.mcm.json'].text`);
+  await p(`document.querySelector('[data-action=remove-t]').click(); true`);
+  await p.waitFor(`MM.idb.list().then(l => !l.some(e => e.id === ${JSON.stringify(id)}))`, 5000);
+  let backup = null;
+  for (let i = 0; i < 50 && !backup; i++) { backup = fs.readdirSync(dl).find(f => /^fake-cup-.*-removed\.mcm\.json$/.test(f)); if (!backup) await sleep(100); }
+  const parsedBackup = backup ? await p(`MM.persist.parse(${JSON.stringify(fs.readFileSync(path.join(dl, backup), 'utf8'))})`) : null;
+  ok(!!parsedBackup && parsedBackup.ok && parsedBackup.record.state.id === id && parsedBackup.record.rev === rmRev, '#9 backup downloaded first (' + backup + '), complete and valid, at rev ' + rmRev);
+  ok(await p(`MM.idb.list().then(l => !l.some(e => e.id === ${JSON.stringify(id)}))`) && await p(`dir.entries['fake-cup.mcm.json'].text`) === fileBefore, '#9 removed from the browser; the tournament file is untouched');
   await b.close();
   fs.rmSync(tmp, { recursive: true, force: true });
 }

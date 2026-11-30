@@ -1,11 +1,11 @@
-// tools/pairing-report.js: print our pairing vs the real one, round by round, for an EGD results file. Run: node tools/pairing-report.js [tests/fixtures/X.egd.txt].
+// tools/pairing-report.js: print our pairing vs the real one, round by round, for an EGD results file. Run: node tools/pairing-report.js [tests/fixtures/private/X.egd.txt] (real files are kept out of git).
 'use strict';
 const fs = require('fs'), path = require('path');
 ['mm', 'matching', 'pairing'].forEach(f => require('../src/core/' + f + '.js'));
 const { parse } = require('../tests/egd-results');
 const { replay } = require('../tests/replay');
 
-const file = process.argv[2] || path.join(__dirname, '..', 'tests', 'fixtures', 'T261031D.egd.txt');
+const file = process.argv[2] || path.join(__dirname, '..', 'tests', 'fixtures', 'private', 'T261031D.egd.txt');
 const parsed = parse(fs.readFileSync(file, 'latin1'));
 const KEYS = ['rematches', 'mmsDiffSum', 'mmsDiffSq', 'mmsDiffMax', 'unequal', 'sameClub', 'sameCountry', 'colourBad'];
 console.log(parsed.header.EV + ' (' + parsed.players.length + ' players)\n');

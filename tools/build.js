@@ -1,4 +1,4 @@
-// tools/build.js: inlines src/index.html's CSS and scripts into dist/macmahon.html; copies dev test pages. Exports: build() → {out, bytes}.
+// tools/build.js: inlines src/index.html's CSS and scripts into dist/McM.html; copies dev test pages. Exports: build() → {out, bytes}.
 'use strict';
 const fs = require('fs');
 const path = require('path');
@@ -25,8 +25,10 @@ function build() {
   const notice = ['LICENSE', 'NOTICE'].map(f => fs.readFileSync(path.join(ROOT, f), 'utf8').replace(/--/g, '- -')).join('\n');
   html = html.replace(/^(<!-- [^\n]*-->\n)?/, m => m + '<!--\n' + notice + '-->\n');
   fs.mkdirSync(DIST, { recursive: true });
-  const out = path.join(DIST, 'macmahon.html');
+  const out = path.join(DIST, 'McM.html');
   fs.writeFileSync(out, html);
+  // The app used to be built as macmahon.html: remove that stale copy so nobody opens an old version.
+  fs.rmSync(path.join(DIST, 'macmahon.html'), { force: true });
   // Second copy of the storage test page at another path, to test IndexedDB sharing between files.
   fs.copyFileSync(path.join(ROOT, 'tools', 'storage-test.html'), path.join(DIST, 'storage-test.html'));
   return { out, bytes: Buffer.byteLength(html) };

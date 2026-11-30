@@ -4,10 +4,10 @@ const assert = require('assert');
 const fs = require('fs'), path = require('path');
 const { parse } = require('./egd-results');
 const { toState } = require('./replay');
+const { realTest } = require('./real');
 const A = (s, n, p) => MM.actions.apply(s, n, p);
 
-test('T261031D: our EGD file has the same players, order, games, colours, handicaps and PINs as MacMahon 3.10\'s', () => {
-  const orig = parse(fs.readFileSync(path.join(__dirname, 'fixtures', 'T261031D.egd.txt'), 'latin1'));
+realTest('T261031D: our EGD file has the same players, order, games, colours, handicaps and PINs as MacMahon 3.10\'s', ['T261031D'], orig => {
   const s = toState(orig);
   s.meta.place = 'Brno'; s.meta.country = 'CZ'; s.meta.dateFrom = '2026-10-31'; s.meta.dateTo = '2026-11-01';
   const out = MM.egdExport.build(s);
