@@ -59,3 +59,21 @@ test('standings: order follows settings.tiebreak; placesChanged counts moved pla
   const s3 = A(s, 'editPlayer', { id: 'p4', field: 'rank', value: '5d' });
   assert.ok(MM.scoring.placesChanged(s, s3) > 0, 'rank change moves p4 ahead alone');
 });
+
+// Three more real tournaments, made by other programs (Dutch Championships 2025/2026, EGC 2014: 586 players).
+// They score rounds without a game their own way (e.g. a bye as a win), and the EGD file does not say how, so only
+// players whose own games and opponents' games were all played can be compared: their SOS must match exactly.
+test('SOS equals three other real tournaments wherever every game was played', () => {
+  for (const [f, col, min] of [['T250111F', 2, 2], ['T260117M', 2, 3], ['E140727A', 2, 25]]) {
+    const P = parse(fs.readFileSync(path.join(__dirname, 'fixtures', f + '.egd.txt'), 'latin1'));
+    const s = fromEgd(P), tb = MM.scoring.tiebreaks(s), byPlace = new Map(P.players.map(p => [p.place, p]));
+    const allPlayed = p => p.games.every(g => g) && p.games.every(g => byPlace.get(g.opp).games.every(x => x));
+    let n = 0;
+    P.players.forEach((p, k) => {
+      if (!allPlayed(p)) return;
+      n++;
+      assert.strictEqual(tb[s.players[k].id].SOS, p.nums[col], f + ' place ' + p.place + ': SOS');
+    });
+    assert.ok(n >= min, f + ': players to compare: ' + n); // the Dutch Championships had many absences
+  }
+});
