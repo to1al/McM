@@ -95,6 +95,9 @@ async function run(name) {
     ok(await p(`MM.round.current(MM.app.state).complete`), `round ${k}: all ${n} results entered`);
   }
   ok(await p(`rematches() === 0`), 'no rematch in 5 rounds');
+  ok(await p(`[...document.querySelectorAll('.boards .score')].every(e => /^(1 : 0|0 : 1|½ : ½|0 : 0|1 : 1)/.test(e.textContent)) && document.querySelectorAll('.boards .score').length === lastRound().pairs.length`), 'round screen: every board shows its score (1 : 0 / 0 : 1 …) in the middle');
+  await p(`$('[data-action=print-doc][data-kind=byBoard]').click(); settle().then(() => true)`);
+  ok(await p(`document.querySelectorAll('#print-area td.score').length === lastRound().pairs.length && document.querySelectorAll('#print-area tbody b').length >= lastRound().pairs.length - 1`), 'printed pairings: score in the middle, winners in bold');
   await p(`MM.app.go('final'); true`); await sleep(150);
   ok(await p(`document.querySelectorAll('.standings tbody tr').length === 13`), 'standings show 13 players');
   ok(await p(`!!$('.standings td.tb[title*="="]')`), 'standings numbers explain themselves on hover');

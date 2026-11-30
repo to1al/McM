@@ -67,3 +67,13 @@ test('round: boards show MMS before the round and warnings; standings sorted', (
   assert.strictEqual(st.find(r => r.id === 'p7').s.wins, 1);
   assert.throws(() => { let t = s; for (let i = 0; i < 3; i++) t = A(t, 'addRound', MM.round.make(t)); }, /paired/);
 });
+
+test('score for display: 1 : 0, 0 : 1, ½ : ½, forfeit flag, both lose / both win, none yet', () => {
+  const g = (result) => ({ black: 'p1', white: 'p2', result });
+  assert.deepStrictEqual(MM.round.score(g('B')), { b: '1', w: '0', forfeit: false });
+  assert.deepStrictEqual(MM.round.score(g('W!')), { b: '0', w: '1', forfeit: true });
+  assert.deepStrictEqual(MM.round.score(g('D')), { b: '½', w: '½', forfeit: false });
+  assert.deepStrictEqual(MM.round.score(g('L')), { b: '0', w: '0', forfeit: false });
+  assert.deepStrictEqual(MM.round.score(g('V')), { b: '1', w: '1', forfeit: false });
+  assert.strictEqual(MM.round.score(g(null)), null);
+});

@@ -132,7 +132,7 @@
     printHc: 'handicap {n}, komi {komi}', colour: 'Colour', opponent: 'Opponent', printFinal: 'Final standings', printAfter: 'Standings after round {n}',
     board: 'Board', black: 'Black', white: 'White',
     res_D: 'Draw (jigo)', resMore: 'other…', resMoreHelp: 'Forfeits and other special results',
-    res_Bf: 'Black wins by forfeit', res_Wf: 'White wins by forfeit', res_L: 'Both lose (not played)', res_V: 'Both win', forfeitShort: '(forfeit)',
+    res_Bf: 'Black wins by forfeit', res_Wf: 'White wins by forfeit', res_L: 'Both lose (not played)', res_V: 'Both win', forfeitShort: '(forfeit)', forfeitHelp: 'Won by forfeit: the game was not played.',
     bw_rematch: 'rematch!', bw_sameClub: 'same club', bw_mmsDiff: 'score gap {diff}', bw_avoid: 'unwanted pairing!',
     hcChipHelp: 'Handicap: {n} stone(s), komi {komi} (1 stone = black plays first, no komi)',
     whyTitle: 'Why this pairing? What it costs:', why_ideal: 'Ideal pairing: equal score, nothing to avoid.',

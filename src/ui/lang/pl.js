@@ -126,7 +126,7 @@
     printHc: 'handicap {n}, komi {komi}', colour: 'Kolor', opponent: 'Rywal', printFinal: 'Klasyfikacja końcowa', printAfter: 'Klasyfikacja po rundzie {n}',
     board: 'Stół', black: 'Czarne', white: 'Białe',
     res_D: 'Remis (jigo)', resMore: 'inne…', resMoreHelp: 'Walkowery i inne specjalne wyniki',
-    res_Bf: 'Czarny wygrywa walkowerem', res_Wf: 'Biały wygrywa walkowerem', res_L: 'Obaj przegrywają (nie grali)', res_V: 'Obaj wygrywają', forfeitShort: '(walkower)',
+    res_Bf: 'Czarny wygrywa walkowerem', res_Wf: 'Biały wygrywa walkowerem', res_L: 'Obaj przegrywają (nie grali)', res_V: 'Obaj wygrywają', forfeitShort: '(walkower)', forfeitHelp: 'Wygrana walkowerem: partia nie została rozegrana.',
     bw_rematch: 'powtórka!', bw_sameClub: 'ten sam klub', bw_mmsDiff: 'różnica wyników {diff}', bw_avoid: 'niechciana para!',
     hcChipHelp: 'Handicap: kamienie {n}, komi {komi} (1 kamień = czarny zaczyna, bez komi)',
     whyTitle: 'Dlaczego ta para? Co ją obciąża:', why_ideal: 'Idealna para: równy wynik, nic do uniknięcia.',

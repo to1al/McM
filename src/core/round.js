@@ -1,4 +1,4 @@
-// core/round.js: make the next round (participants, bye, pairing, handicap), lock & re-pair, board fix-up after a swap; describe a round for the screens (boards, warnings, why, progress). Exports: MM.round.{participants, make, remake, fixBoard, boards, progress, current}.
+// core/round.js: make the next round (participants, bye, pairing, handicap), lock & re-pair, board fix-up after a swap; describe a round for the screens (boards, warnings, why, progress). Exports: MM.round.{score, participants, make, remake, fixBoard, boards, progress, current}.
 (function () {
   'use strict';
   var MM = globalThis.MM = globalThis.MM || {};
@@ -137,5 +137,13 @@
     return { round: n, complete: n > 0 && p.done === p.total };
   }
 
-  MM.round = { participants: participants, make: make, remake: remake, fixBoard: fixBoard, boards: boards, progress: progress, current: current };
+  /** Score of a game for display: {b, w, forfeit} with '1' / '0' / '½', or null if no result yet. Both lose = 0 : 0. */
+  function score(g) {
+    if (g.result === null) return null;
+    var pts = function (id) { var o = MM.scoring.outcome(g, id); return o === 'win' ? '1' : o === 'draw' ? '½' : '0'; };
+    var bId = typeof g.black === 'string' ? g.black : g.black.id, wId = typeof g.white === 'string' ? g.white : g.white.id;
+    return { b: pts(bId), w: pts(wId), forfeit: g.result.length === 2 };
+  }
+
+  MM.round = { score: score, participants: participants, make: make, remake: remake, fixBoard: fixBoard, boards: boards, progress: progress, current: current };
 })();

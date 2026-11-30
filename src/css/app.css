@@ -84,7 +84,7 @@ table.boards td.bd { font-weight: 700; text-align: right; }
 table.boards tr.missing td.bd { color: var(--warn); }
 button.who { border-color: transparent; background: transparent; text-align: left; width: 100%; }
 button.who:hover { border-color: var(--accent); }
-button.who.won { background: #eaf4ef; border-color: var(--accent); font-weight: 600; }
+button.who.won { background: #eaf4ef; border-color: var(--accent); font-weight: 700; }
 button.who.lost { color: var(--muted); }
 button.who small { color: var(--muted); font-weight: normal; }
 .movable { cursor: grab; } .drop-over { outline: 2px dashed var(--accent); outline-offset: 1px; }
@@ -142,3 +142,6 @@ td.num { text-align: right; white-space: nowrap; }
 details.pick summary { cursor: pointer; }
 .pick-list { max-height: 14em; overflow: auto; display: grid; gap: .1em; padding: .3em 0; }
 td.tied { font-weight: 600; background: var(--warn-bg); }
+.score { display: inline-block; min-width: 3.6em; text-align: center; font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.score.muted { font-weight: normal; }
+.p-table td.score { text-align: center; font-weight: 700; white-space: nowrap; width: 4.5rem; }

@@ -26,7 +26,10 @@
     var draw = '<button class="res' + (g.result === 'D' ? ' on' : '') + '" data-action="result" data-round="' + k + '" data-board="' + g.board + '" data-r="D" title="' + t('res_D') + '">=</button>';
     var more = '<select class="res-more' + (SPECIAL.indexOf(g.result) >= 0 ? ' on' : '') + '" data-action="result-more" data-round="' + k + '" data-board="' + g.board + '" title="' + t('resMoreHelp') + '">' +
       [''].concat(SPECIAL).map(function (r) { return '<option value="' + r + '"' + (g.result === r || (!r && SPECIAL.indexOf(g.result) < 0) ? ' selected' : '') + '>' + t(r ? 'res_' + r.replace('!', 'f') : 'resMore') + '</option>'; }).join('') + '</select>';
-    return draw + more;
+    var sc = MM.round.score(g);
+    var score = '<span class="score' + (sc ? '' : ' muted') + '"' + (sc && sc.forfeit ? ' title="' + esc(t('forfeitHelp')) + '"' : '') + '>' +
+      (sc ? sc.b + ' : ' + sc.w + (sc.forfeit ? ' <small>' + t('forfeitShort') + '</small>' : '') : '– : –') + '</span>';
+    return score + ' ' + draw + more;
   }
 
   // A player on a board: click = winner; draggable onto another player (or the bye) to swap, when editable.
