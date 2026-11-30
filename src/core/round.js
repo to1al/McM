@@ -140,8 +140,9 @@
   /** Score of a game for display: {b, w, forfeit} with '1' / '0' / '½', or null if no result yet. Both lose = 0 : 0. */
   function score(g) {
     if (g.result === null) return null;
-    var pts = function (id) { var o = MM.scoring.outcome(g, id); return o === 'win' ? '1' : o === 'draw' ? '½' : '0'; };
-    var bId = typeof g.black === 'string' ? g.black : g.black.id, wId = typeof g.white === 'string' ? g.white : g.white.id;
+    // Display boards (boards()) hold player records, stored rounds hold ids: compare by id.
+    var bId = typeof g.black === 'string' ? g.black : g.black.id, wId = typeof g.white === 'string' ? g.white : g.white.id, plain = { black: bId, white: wId, result: g.result };
+    var pts = function (id) { var o = MM.scoring.outcome(plain, id); return o === 'win' ? '1' : o === 'draw' ? '½' : '0'; };
     return { b: pts(bId), w: pts(wId), forfeit: g.result.length === 2 };
   }
 

@@ -14,6 +14,8 @@
     h += MM.regImport.render(s) + MM.playerSearch.render(s) +
       '<datalist id="rank-list">' + MM.rank.all().map(function (r) { return '<option value="' + r + '">'; }).join('') + '</datalist>';
     if (!s.players.length) return h + '<p class="muted">' + t('noPlayersYet') + '</p>';
+    h += '<div class="toolbar share no-print"><span class="lbl">🖨 ' + t('printLabel') + '</span><button data-action="print-doc" data-kind="players">' + t('printPlayerList') + '</button>' +
+      '<span class="lbl">⬇ ' + t('xlShare') + '</span><button data-action="xlsx" data-kind="players" title="' + esc(t('xlPlayersHelp')) + '">' + t('xlButton') + '</button></div>';
 
     var top = s.settings.system === 'macmahon' && s.settings.topBar ? MM.topGroup.members(s) : null, counts = [];
     for (k = 1; k <= n; k++) counts.push(MM.round.participants(s, k).length);

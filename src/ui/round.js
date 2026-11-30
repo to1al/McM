@@ -109,10 +109,11 @@
     var h = '<h2>' + t('stepRound', { n: k }) + ' <span class="muted">' + t('resultsProgress', { done: pr.done, total: pr.total }) + '</span></h2>' +
       '<div class="progress"><div style="width:' + (pr.total ? 100 * pr.done / pr.total : 0) + '%"></div></div>';
     h += '<div class="toolbar no-print"><label>' + t('quickEntry') + ' <input id="quick" size="6" placeholder="12b" data-enter="quick-result" autocomplete="off"></label>' +
-      '<span class="muted">' + t('quickHelp') + '</span><span class="spacer"></span>' +
-      '<span class="lbl">' + t('printLabel') + '</span>' + ['byBoard', 'byName', 'sheet'].map(function (kind) {
+      '<span class="muted">' + t('quickHelp') + '</span></div>';
+    // Print and share: a row of its own, so it is easy to find at any window width.
+    h += '<div class="toolbar share no-print"><span class="lbl">🖨 ' + t('printLabel') + '</span>' + ['byBoard', 'byName', 'sheet'].map(function (kind) {
         return '<button data-action="print-doc" data-kind="' + kind + '" data-round="' + k + '" title="' + t('printHelp_' + kind) + '">' + t('print_' + kind) + '</button>';
-      }).join('') + '</div>';
+      }).join('') + '<span class="lbl">⬇ ' + t('xlShare') + '</span><button data-action="xlsx" data-kind="pairing" data-round="' + k + '" title="' + esc(t('xlPairingHelp')) + '">' + t('xlButton') + '</button></div>';
     h += '<div class="table-wrap"><table class="grid boards"><thead><tr>' + (last ? '<th class="no-print" title="' + t('lockHelp') + '">🔒</th>' : '') +
       '<th>' + t('board') + '</th><th>' + t('black') + '</th><th></th><th>' + t('white') + '</th><th></th></tr></thead><tbody>' +
       boards.map(function (g) {

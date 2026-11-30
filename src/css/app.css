@@ -77,6 +77,9 @@ td.rnd, th.rnd { text-align: center; }
 /* round */
 .toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem; margin: .6rem 0; }
 .toolbar .spacer { flex: 1; }
+.toolbar.share { background: #fff; border: 1px solid var(--line, #ddd); border-radius: 8px; padding: .4rem .6rem; }
+.toolbar.share .lbl + button { margin-left: -.2rem; }
+select.replace { max-width: 11rem; }
 .progress { height: 6px; background: var(--line); border-radius: 3px; overflow: hidden; margin: .2rem 0 .6rem; }
 .progress div { height: 100%; background: var(--accent); }
 table.boards td { padding: .3rem .4rem; }

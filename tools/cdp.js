@@ -47,6 +47,12 @@ async function launch(name, profile, opts = {}) {
       for (const end = Date.now() + ms; Date.now() < end; await sleep(50)) if (await ev(expr).catch(() => false)) return true;
       throw new Error('timeout waiting for: ' + expr);
     };
+    /** PNG of the page at width × height (for looking at a screen in a review). */
+    ev.screenshot = async (file, width = 1280, height = 900) => {
+      await send('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: 1, mobile: false }, sessionId);
+      const { result } = await send('Page.captureScreenshot', { format: 'png' }, sessionId);
+      require('fs').writeFileSync(file, Buffer.from(result.data, 'base64'));
+    };
     ev.setFiles = async (selector, files) => {
       const { result: { root } } = await send('DOM.getDocument', {}, sessionId);
       const { result: { nodeId } } = await send('DOM.querySelector', { nodeId: root.nodeId, selector }, sessionId);

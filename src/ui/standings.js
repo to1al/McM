@@ -67,7 +67,7 @@
   MM.screens.final = function (s) {
     var crit = s.settings.tiebreak;
     var h = '<h2>' + t('stepFinal') + '</h2>';
-    h += '<div class="toolbar no-print"><span class="muted">' + t('standingsLive') + '</span><span class="spacer"></span><button data-action="print-doc" data-kind="standings">' + t('printStandings') + '</button></div>';
+    h += '<div class="toolbar no-print"><span class="muted">' + t('standingsLive') + '</span><span class="spacer"></span><button data-action="print-doc" data-kind="standings">🖨 ' + t('printStandings') + '</button> <button data-action="xlsx" data-kind="standings" title="' + esc(t('xlStandingsHelp')) + '">' + t('xlButton') + '</button></div>';
     h += table(s) + '<p class="muted no-print">' + t('tbOrder', { list: crit.map(function (c) { return t('tb_' + c); }).join(' → ') }) + '</p>';
     return h + MM.prizesUi.results(s) + exportCard(s);
   };

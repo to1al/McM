@@ -45,6 +45,10 @@ Last updated: 2026-11-30 (session 5: top group, registration/EGD help texts)
   (two no-shows: their opponents play each other); round.noShow = penalised (0 points, EGD "0-") vs absent
   (absentScore2), toggled under "Not playing". Rematch options marked ⚠ and listed last.
   e2e start flake fixed (helpers injected after the start screen appears).
+  Results: score "1 : 0" in the middle, winners bold (screen + printouts; `MM.round.score`). Excel (.xlsx, own writer
+  `core/xlsx.js`, checked opening in real Excel via COM): round pairings, standings, player list. Print row moved to its
+  own line (🖨 / ⬇), player list printable. `tools/cdp.js` ev.screenshot() for looking at screens.
+  User's real tournament (27 players) has many players without rank: bye/seeding among them falls back to entry order.
   Asked but not built: "must not play each other" for chosen rounds only (user's "yes" was ambiguous); absences
   question options (arrival after pairing is covered by replacement; points by reason partly by no-show).
 - **Known problems:** none failing. EGD forfeit token unverified. Paste-a-table import not built.

@@ -76,4 +76,20 @@ test('score for display: 1 : 0, 0 : 1, ½ : ½, forfeit flag, both lose / both w
   assert.deepStrictEqual(MM.round.score(g('L')), { b: '0', w: '0', forfeit: false });
   assert.deepStrictEqual(MM.round.score(g('V')), { b: '1', w: '1', forfeit: false });
   assert.strictEqual(MM.round.score(g(null)), null);
+  const rec = { black: { id: 'p1' }, white: { id: 'p2' }, result: 'W' }; // a display board (MM.round.boards) holds player records
+  assert.deepStrictEqual(MM.round.score(rec), { b: '0', w: '1', forfeit: false });
+});
+
+test('bye: lowest score first, then the lowest rating (GoR, else estimated from the rank); nobody gets a second bye while others have none', () => {
+  const A = (s, n, p) => MM.actions.apply(s, n, p);
+  let s = MM.model.newTournament('t1', { name: 'Cup', rounds: 3 });
+  [['A', '1d', 2100], ['B', '5k', 1650], ['C', '5k', 1580], ['D', '5k', null], ['E', '3k', 1500]]
+    .forEach(([n, rank, rating]) => { s = A(s, 'addPlayer', { first: n, last: 'T', rank, rating }); });
+  const first = id => s.players.find(p => p.id === id).first;
+  let pay = MM.round.make(s);
+  assert.strictEqual(first(pay.byes[0]), 'C', 'bottom group (5k): C has the lowest rating (D counts as ≈1600)');
+  s = A(s, 'addRound', pay);
+  s.rounds[0].pairs.forEach((g, i) => { s = A(s, 'setResult', { round: 1, board: i + 1, result: 'B' }); });
+  pay = MM.round.make(s);
+  assert.notStrictEqual(first(pay.byes[0]), 'C', 'C already had a bye');
 });

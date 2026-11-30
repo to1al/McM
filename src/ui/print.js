@@ -1,4 +1,4 @@
-// ui/print.js: printable documents in #print-area (the app itself is hidden when printing): wall pairings by board and by name, result sheet, standings. Exports: MM.print.{render(state, kind, k) → HTML, open(kind, k)}.
+// ui/print.js: printable documents in #print-area (the app itself is hidden when printing): wall pairings by board and by name, result sheet, standings, player list. Exports: MM.print.{render(state, kind, k) → HTML, open(kind, k)}.
 (function () {
   'use strict';
   var MM = globalThis.MM = globalThis.MM || {};
@@ -70,8 +70,21 @@
     return title(s, done >= s.meta.rounds ? t('printFinal') : t('printAfter', { n: done })) + MM.screens.standingsTable(upTo);
   }
 
+  // Player list (registration desk, notice board): alphabetical, with the rounds each player plays.
+  function players(s) {
+    var list = s.players.slice().sort(function (a, b) { return (a.last + ' ' + a.first).localeCompare(b.last + ' ' + b.first); }), n = s.meta.rounds;
+    var rnd = []; for (var k = 1; k <= n; k++) rnd.push(k);
+    var rows = list.map(function (p, i) {
+      return '<tr><td class="bd">' + (i + 1) + '</td><td>' + nameOf(p) + '</td><td>' + esc(p.rank) + '</td><td>' + esc(p.club) + '</td><td>' + esc(p.country) + '</td><td>' + (p.rating === null ? '' : p.rating) + '</td>' +
+        rnd.map(function (k) { return '<td class="hc">' + (p.skip.indexOf(k) >= 0 ? '–' : '✓') + '</td>'; }).join('') + '</tr>';
+    }).join('');
+    return title(s, t('printPlayers', { n: s.players.length })) + '<table class="p-table"><thead><tr><th>#</th><th>' + t('name') + '</th><th>' + t('rank') + '</th><th>' + t('club') + '</th><th>' + t('country') + '</th><th>GoR</th>' +
+      rnd.map(function (k) { return '<th>R' + k + '</th>'; }).join('') + '</tr></thead><tbody>' + rows + '</tbody></table>';
+  }
+
   function render(s, kind, k) {
     if (kind === 'standings') return standings(s);
+    if (kind === 'players') return players(s);
     if (!s.rounds[k - 1]) return '';
     return kind === 'byName' ? byName(s, k) : kind === 'sheet' ? sheet(s, k) : byBoard(s, k);
   }

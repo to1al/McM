@@ -45,6 +45,9 @@ async function run(name) {
   const [a, c] = await p(`(() => { const s = MM.app.state, sc = MM.scoring.scores(s); return s.players.slice().sort((x, y) => sc[y.id].mms2 - sc[x.id].mms2).slice(0, 2).map(x => x.id); })()`);
   await p(`$('#avoid-a').value = '${a}'; $('#avoid-b').value = '${c}'; $('[data-action=avoid-add]').click(); settle().then(() => true)`);
   ok(await p(`MM.app.state.settings.avoid.length === 1`), 'unwanted pair added from the Players screen');
+  await p(`$('[data-action=print-doc][data-kind=players]').click(); settle().then(() => true)`);
+  ok(await p(`document.querySelectorAll('#print-area tbody tr').length === 13`), 'Players screen: printable player list (13 rows)');
+  await p(`window.printed = 0; true`);
 
   for (let k = 1; k <= ROUNDS; k++) {
     await p(`MM.app.go('r${k}'); true`);
@@ -95,7 +98,9 @@ async function run(name) {
     ok(await p(`MM.round.current(MM.app.state).complete`), `round ${k}: all ${n} results entered`);
   }
   ok(await p(`rematches() === 0`), 'no rematch in 5 rounds');
-  ok(await p(`[...document.querySelectorAll('.boards .score')].every(e => /^(1 : 0|0 : 1|½ : ½|0 : 0|1 : 1)/.test(e.textContent)) && document.querySelectorAll('.boards .score').length === lastRound().pairs.length`), 'round screen: every board shows its score (1 : 0 / 0 : 1 …) in the middle');
+  ok(await p(`(() => { const want = { B: '1 : 0', W: '0 : 1', D: '½ : ½', 'B!': '1 : 0', 'W!': '0 : 1', L: '0 : 0', V: '1 : 1' }, cells = [...document.querySelectorAll('.boards .score')];
+    return cells.length === lastRound().pairs.length && cells.every((e, i) => e.textContent.startsWith(want[lastRound().pairs[i].result])); })()`), 'round screen: every board shows its own score (1 : 0 / 0 : 1 …) in the middle');
+  ok(await p(`document.querySelectorAll('.boards button.who.won').length === lastRound().pairs.filter(g => g.result !== 'L').length + lastRound().pairs.filter(g => g.result === 'V').length`), 'round screen: winners highlighted');
   await p(`$('[data-action=print-doc][data-kind=byBoard]').click(); settle().then(() => true)`);
   ok(await p(`document.querySelectorAll('#print-area td.score').length === lastRound().pairs.length && document.querySelectorAll('#print-area tbody b').length >= lastRound().pairs.length - 1`), 'printed pairings: score in the middle, winners in bold');
   await p(`MM.app.go('final'); true`); await sleep(150);
@@ -104,6 +109,22 @@ async function run(name) {
   await p(`$('[data-action=print-doc][data-kind=standings]').click(); settle().then(() => true)`);
   ok(await p(`/Final standings/.test($('#print-area').textContent) && document.querySelectorAll('#print-area tbody tr').length === 13`), 'final standings printout');
   ok(await p(`!document.querySelector('.banner.error')`), 'no error banner');
+
+  // Excel: round 5 pairings and the standings download as .xlsx files that unzip into a workbook.
+  await p(`MM.app.go('players'); true`); await sleep(100);
+  await p(`$('[data-action=xlsx][data-kind=players]').click(); true`);
+  await sleep(300);
+  await p(`MM.app.go('r${ROUNDS}'); true`); await sleep(100);
+  await p(`$('[data-action=xlsx][data-kind=pairing]').click(); true`);
+  await p(`MM.app.go('final'); true`); await sleep(100);
+  await p(`$('[data-action=xlsx][data-kind=standings]').click(); true`);
+  for (const f of ['sample-cup_players.xlsx', 'sample-cup_R' + ROUNDS + '.xlsx', 'sample-cup_standings.xlsx']) {
+    const fp = path.join(tmp, f);
+    for (let i = 0; i < 50 && !fs.existsSync(fp); i++) await sleep(100);
+    const names = fs.existsSync(fp) ? await p(`MM.zip.entries(new Uint8Array(${JSON.stringify([...fs.readFileSync(fp)])})).map(e => e.name).join()`) : '';
+    ok(/xl\/workbook\.xml/.test(names) && /sheet1\.xml/.test(names), 'Excel file downloaded and readable: ' + f);
+    if (process.env.MCM_KEEP_XLSX && fs.existsSync(fp)) fs.copyFileSync(fp, path.join(process.env.MCM_KEEP_XLSX, name + '-' + f));
+  }
 
   // Prizes through the Setup card: places 100, 50 (not cumulative) + "chosen players" 30 for the 1st and 3rd: the winner keeps 100, so the 3rd gets it.
   await p(`MM.app.go('setup'); true`); await sleep(100);

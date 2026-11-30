@@ -58,6 +58,9 @@ The Results screen lists the winners (ties marked) and adds a prize column to th
    - **Remove this pairing…** throws the round away (a backup is made first).
 3. **Print:** *Pairings by board* and *Pairings by name* for the wall, *Result sheet* for the
    referee's table.
+3b. **Print or share.** Every round has a 🖨 *Print* row (pairings by board, by name, result sheet) and ⬇ *Excel*
+   (a workbook with the pairings by board and by name, with results once entered). The Players screen prints or
+   exports the player list; the Results screen prints or exports the standings.
 4. **A player did not come?** On their board choose **Did not come…** (only that board changes; the others keep playing):
    - someone plays instead: the bye player, or a player not in this round (a late arrival: add them on the
      Players screen first);
