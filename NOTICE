@@ -1,5 +1,6 @@
 McM: MacMahon pairing in the browser
-Copyright (c) 2026 the McM authors.
+Copyright (c) 2026 Jaroslav Kotowski. Licensed under the MIT License (see LICENSE).
+Developed with the assistance of Claude (Anthropic).
 
 This product includes or adapts third-party work. Each entry below is added when the
 code is actually used, with its licence notice kept in the file that uses it.
@@ -15,4 +16,10 @@ code is actually used, with its licence notice kept in the file that uses it.
   itself a port of Joris van Rantwijk's mwmatching.py (http://jorisvr.nl/maximummatching.html).
   Ported in src/core/matching.js, which carries the full MIT notice.
 
-MacMahon 3.10 (macmahon-3.10/) is used only as a reference program. No code is copied from it.
+Data and formats (no code used):
+- European Go Database (https://www.europeangodatabase.eu): the player list the user downloads
+  (allworld_lp) is read in the browser; results are exported in the EGD results file format.
+- go-tournaments.eu (https://www.go-tournaments.eu): registration pages saved by the user can be imported.
+
+MacMahon 3.10 by Christoph Gerlach (macmahon-3.10/) is used only as a reference program: our
+standings and EGD export are checked against its output. No code is copied from it.

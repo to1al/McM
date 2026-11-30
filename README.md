@@ -66,6 +66,7 @@ src/ui/     SCREENS: DOM only, call core/, never compute scores themselves
   player-search.js  the one add-a-player box (EGD type-ahead + non-EGD players)
   reg-import.js registration list review panel
   start.js      start / restore screen
+  about.js      "About McM" card on the start screen: version, author, licence, AI assistance, credits
   steps.js      step bar + the one "next action"
   setup.js  players.js  round.js  standings.js   one screen per step (MM.screens.*)
                 (standings.js: columns from settings.tiebreak, hover explanations)
@@ -86,6 +87,7 @@ tools/cdp.js     tiny DevTools-protocol driver used by browser-test.js
 tools/pairing-report.js  table: our pairing vs the real one per round (`node tools/pairing-report.js [file]`)
 tools/storage-test.html  M0 browser test for file:// storage (build copies it to dist/)
 NOTICE           third-party credits
+LICENSE          MIT licence
 docs/        plan.md (status/next step) · saving.md (data safety) · design.md (UX) · reference.md (EGD format, algorithm facts) · guide.md (user guide)
 ```
 
@@ -135,3 +137,11 @@ docs/        plan.md (status/next step) · saving.md (data safety) · design.md 
 - Interop: import MacMahon 3.x XML (`core/import-macmahon.js`), so old tournaments can be reused;
   OpenGotha XML import is planned ("Later" in `docs/plan.md`).
 - After finishing a step, tick it in `docs/plan.md`.
+
+## Credits and licence
+
+McM © 2026 Jaroslav Kotowski, under the MIT License (`LICENSE`). Developed with the assistance of
+Claude (Anthropic). It builds on Pairgoth (Apache-2.0: MacMahon 3.x import mapping), EdmondsBlossom /
+mwmatching (MIT: the matching algorithm), the European Go Database (player list, results format) and
+go-tournaments.eu (registration import). MacMahon 3.10 by Christoph Gerlach is the reference program the
+results are checked against; no code is taken from it. Details: `NOTICE`. In the app: start screen → *About McM*.

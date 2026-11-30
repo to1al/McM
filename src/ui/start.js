@@ -31,7 +31,8 @@
       '<p class="muted">' + t('createHelp') + '</p></div>' +
       '<div class="card"><button data-action="open-file">' + t('openFile') + '</button> ' +
       '<button data-action="backup-folder">' + t('restoreBackup') + '</button></div>' +
-      '<div class="card"><button data-action="sample">' + t('trySample') + '</button> <span class="muted">' + t('trySampleHelp') + '</span></div>';
+      '<div class="card"><button data-action="sample">' + t('trySample') + '</button> <span class="muted">' + t('trySampleHelp') + '</span></div>' +
+      MM.about.render();
     return h;
   }
 

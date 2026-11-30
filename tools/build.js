@@ -21,6 +21,9 @@ function build() {
   html = html.replace(/<script src="([^"]+)"><\/script>/g,
     (m, src) => '<script>\n' + read(src).replace(/<\/script/gi, '<\\/script') + '</script>');
   if (/<script src=|<link rel="stylesheet"/.test(html)) throw new Error('build: unrecognised external reference left in dist');
+  // The single-file app is what people share: it carries the licence and credits with it (MIT requires the notice).
+  const notice = ['LICENSE', 'NOTICE'].map(f => fs.readFileSync(path.join(ROOT, f), 'utf8').replace(/--/g, '- -')).join('\n');
+  html = html.replace(/^(<!-- [^\n]*-->\n)?/, m => m + '<!--\n' + notice + '-->\n');
   fs.mkdirSync(DIST, { recursive: true });
   const out = path.join(DIST, 'macmahon.html');
   fs.writeFileSync(out, html);

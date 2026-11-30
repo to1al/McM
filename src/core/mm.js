@@ -2,5 +2,5 @@
 (function () {
   'use strict';
   var MM = globalThis.MM = globalThis.MM || {};
-  MM.version = '0.0.1';
+  MM.version = '0.9.0';
 })();
