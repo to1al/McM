@@ -30,13 +30,14 @@
         // Paired rounds show what happened; future rounds are tick boxes (ticked = plays).
         if (k <= paired) return '<td class="rnd played" title="' + t('roundPaired') + '">' + playedMark(s, p.id, k) + '</td>';
         return '<td class="rnd"><input type="checkbox" data-action="skip" data-id="' + p.id + '" data-round="' + k + '"' + (p.skip.indexOf(k) < 0 ? ' checked' : '') + '></td>';
-      }).join('') + (top ? topCell(p, top[p.id]) : '') + '<td class="muted">' + (p.rating === null ? '' : p.rating) + '</td><td>' + w.map(function (c) { return '<span class="chip warn">' + t('pw_' + c) + '</span>'; }).join(' ') +
+      }).join('') + (top ? topCell(p, top[p.id]) : '') + ratingCell(p, w) + '<td>' + w.map(function (c) { return '<span class="chip warn">' + t('pw_' + c) + '</span>'; }).join(' ') +
         (games[p.id] ? (paired < n && !withdrawn(p, paired, n) ? ' <button class="link" data-action="withdraw" data-id="' + p.id + '">' + t('withdraw') + '</button>' : withdrawn(p, paired, n) && paired < n ? ' <span class="chip">' + t('withdrawn') + '</span>' : '')
           : ' <button class="link" data-action="remove-player" data-id="' + p.id + '">' + t('remove') + '</button>') + '</td></tr>';
     });
     h += '</tbody></table></div>' + MM.avoidCard.render(s);
     var sum = MM.checks.summary(s);
     if (sum.noPin) h += '<p class="muted">' + t('noPinNote', { n: sum.noPin }) + '</p>';
+    if (sum.noRating) h += '<p class="note warn">' + t('noRatingNote', { n: sum.noRating }) + ' <button data-action="fill-ratings">' + t('fillRatings') + '</button></p>';
     return h;
   };
 
@@ -45,6 +46,13 @@
     var tip = t(why ? 'topWhy_' + why : p.topGroup === false ? 'topWhy_out' : 'topWhy_no');
     return '<td class="rnd" title="' + esc(tip) + '"><input type="checkbox" data-action="top-group" data-id="' + p.id + '"' + (why ? ' checked' : '') + '>' +
       (p.topGroup !== null ? ' <small class="muted">' + t('topManual') + '</small>' : '') + '</td>';
+  }
+
+  // GoR: typed by the organiser or from the EGD list; empty shows the rank estimate used for seeding.
+  function ratingCell(p, w) {
+    var est = p.rating === null && MM.rank.valid(p.rank) ? '≈' + MM.rank.strength(p) : '';
+    return '<td><input id="e-' + p.id + '-rating" class="cell num' + (w.indexOf('noRating') >= 0 ? ' bad-input' : '') + '" size="5" inputmode="numeric" value="' +
+      (p.rating === null ? '' : p.rating) + '" placeholder="' + est + '" title="' + esc(t('ratingHelp')) + '" data-action="edit-rating" data-id="' + p.id + '"></td>';
   }
 
   // ✓ played, B bye, – not playing (absent / joined later).
@@ -66,6 +74,12 @@
     var v = el.dataset.field === 'country' ? el.value.trim().toUpperCase() : el.value;
     MM.app.do('editPlayer', { id: el.dataset.id, field: el.dataset.field, value: v });
   });
+  on('edit-rating', function (el) {
+    var v = el.value.trim();
+    if (v && !/^-?\d+$/.test(v)) { MM.app.notify(t('numberNeeded'), 'warn'); MM.app.render(); return; }
+    MM.app.do('editPlayer', { id: el.dataset.id, field: 'rating', value: v ? +v : null });
+  });
+  on('fill-ratings', function () { MM.app.do('fillRatings'); });
   on('top-group', function (el) { MM.app.do('setTopGroup', { id: el.dataset.id, value: el.checked }); });
   on('skip', function (el) { MM.app.do('setSkip', { id: el.dataset.id, round: +el.dataset.round, skip: !el.checked }); });
   on('remove-player', function (el) {

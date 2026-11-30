@@ -1,4 +1,4 @@
-// tests/top-group.test.js: core/top-group.js (bar, size fill by rank then GoR, ticks both ways, freeze at round 1), its effect on starting MMS, schema 5 → 6.
+// tests/top-group.test.js: core/top-group.js (bar, size fill by GoR then rank, ticks both ways, freeze at round 1), its effect on starting MMS, schema 5 → 6; missing ratings (check, fill from rank).
 'use strict';
 const assert = require('assert');
 const A = (s, n, p) => MM.actions.apply(s, n, p);
@@ -70,4 +70,19 @@ test('rating before rank: a 5d with a higher GoR fills the top group before a 6d
   assert.strictEqual(MM.rank.strength({ rank: '6d', rating: null }), 2600);
   assert.strictEqual(MM.rank.strength({ rank: '1k', rating: null }), 2000);
   assert.strictEqual(MM.rank.strength({ rank: '3d', rating: 2150 }), 2150);
+});
+
+test('missing rating: flagged; typed by hand or filled from the rank in one step', () => {
+  let s = cup(0);
+  s = A(s, 'addPlayer', { first: 'N', last: 'T', rank: '' });
+  const w = MM.checks.players(s);
+  assert.ok(w[id(s, 'E')].includes('noRating'));
+  assert.ok(!w[id(s, 'A')].includes('noRating'));
+  s = A(s, 'editPlayer', { id: id(s, 'E'), field: 'rating', value: 2575 });
+  assert.ok(!MM.checks.players(s)[id(s, 'E')].includes('noRating'));
+  s = A(s, 'editPlayer', { id: id(s, 'E'), field: 'rating', value: null });
+  s = A(s, 'fillRatings');
+  assert.strictEqual(s.players.find(p => p.first === 'E').rating, 2600);
+  assert.strictEqual(s.players.find(p => p.first === 'N').rating, null, 'no rank = nothing to estimate from');
+  assert.throws(() => A(s, 'fillRatings'), /no player/);
 });

@@ -34,7 +34,8 @@ Last updated: 2026-11-30 (session 5: top group, registration/EGD help texts)
   "Top bar" renamed "Top group" = rank + optional size (filled by GoR, then rank) + per-player ticks both ways
   (unticked bar-rank player starts 1 below); fill frozen into ticks when round 1 is added. Schema 6. `core/top-group.js`.
   User: rating matters more than rank → seeding, bye choice and top-group fill order by GoR first
-  (`MM.rank.strength`: GoR, else 2100 + 100 × rank value), then rank. GoR is not editable in the Players table yet.
+  (`MM.rank.strength`: GoR, else 2100 + 100 × rank value), then rank. GoR is editable in the Players table; missing rating = 'noRating' warning + "use the estimate"
+  button (action fillRatings, one undo step).
 - **Known problems:** none failing. EGD forfeit token unverified. Paste-a-table import not built.
 - **Next session: start at** fixes from the user's answers / club tournament if any; otherwise "Later": table slips,
   then projector mode, then OpenGotha import.

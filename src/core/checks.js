@@ -5,7 +5,7 @@
 
   var norm = function (s) { return String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/\s+/g, ' ').trim(); };
 
-  /** Codes: noName, noRank, badRank, duplicate, noPin. */
+  /** Codes: noName, noRank, badRank, duplicate, noPin, noRating (pairing then uses MM.rank.strength's estimate). */
   function players(state) {
     var out = {}, seen = {};
     state.players.forEach(function (p) {
@@ -13,6 +13,7 @@
       if (!p.first && !p.last) w.push('noName');
       if (!p.rank) w.push('noRank'); else if (!MM.rank.valid(p.rank)) w.push('badRank');
       if (!p.egd) w.push('noPin');
+      if (p.rating === null) w.push('noRating');
       var key = norm(p.last) + '|' + norm(p.first);
       if (key !== '|') (seen[key] = seen[key] || []).push(p.id);
     });

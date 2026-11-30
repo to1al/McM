@@ -32,6 +32,12 @@
       else if (OTHER_FIELDS.indexOf(a.field) >= 0) p[a.field] = a.value; // types checked by MM.model.validate
       else fail('unknown field ' + a.field);
     },
+    /** Players without a rating get the estimate from their rank (MM.rank.strength): one undo step. */
+    fillRatings: function (s) {
+      var n = 0;
+      s.players.forEach(function (p) { if (p.rating === null && MM.rank.valid(p.rank)) { p.rating = MM.rank.strength(p); n++; } });
+      if (!n) fail('no player without a rating has a rank');
+    },
     /** Several players at once (registration import): one action, one undo step. */
     addPlayers: function (s, a) {
       (a.players || []).forEach(function (f) { s.players.push(MM.model.newPlayer(MM.model.nextPlayerId(s), f)); });
