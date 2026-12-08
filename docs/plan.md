@@ -18,7 +18,7 @@ Last updated: 2026-12-08 (session 6: published on GitHub)
 - Registration: one search box over the EGD list (type-ahead, ↑↓ Enter, last line = non-EGD player);
   go-tournaments.eu saved page import with a review panel; whole import = one undo step.
 - Version control: git (`main`). `macmahon-3.10/`, `dist/` and `tests/fixtures/private/` (real tournaments) never committed.
-- Publishing (decided 2026-12-01): **public** GitHub repo, **MIT** licence © 2026 Jaroslav Kowalczyk, "developed with the
+- Publishing (decided 2026-12-01): **public** GitHub repo, **MIT** licence © 2026 Jaroslav Kotowski, "developed with the
   assistance of Claude (Anthropic)" in About + README + NOTICE; commits rewritten to the GitHub no-reply e-mail before
   the first push; no tournament data and no real people in git (fixtures anonymised); app shared as a Release asset.
 - App file name: `dist/McM.html` (not macmahon.html). Version 0.9.0.
@@ -40,9 +40,10 @@ Last updated: 2026-12-08 (session 6: published on GitHub)
   data, McM.html, start-screen Remove… with backup).
 - Check: 82/82 tests, 0 errors (1 allowed warning: matching.js 320 lines); browser-test + e2e-test pass in Chrome + Edge.
   Without `tests/fixtures/private/` the 8 real-tournament tests are skipped (by design).
-- **Published (2026-12-08):** public repo https://github.com/to1al/McM, release v0.9.0 with `dist/McM.html`.
+- Session 6: **published (2026-12-08):** public repo https://github.com/to1al/McM, release v0.9.0 with `dist/McM.html`.
   History was rewritten (anonymised, real fixtures removed, no-reply e-mail; local `user.email` set to it).
   New releases: `gh release create vX.Y.Z dist/McM.html`. Never commit `tests/fixtures/private/`.
+  Caution: the private `anonymise.py` maps the user's own surname too, so check LICENSE/credits after running it.
 - **Open questions for the user:** (1) M3 click-through feedback; (2) a real MacMahon 3.10 .xml save + its EGD export,
   ideally with byes/absences/handicap (finish M4, verify SODOS/handicap); (3) manual saving tests (saving.md 2, 5, 6);
   (4) EGD test upload of an exported file (M8); (5) "must not play each other" for chosen rounds only — wanted?;
