@@ -1,6 +1,6 @@
 # Plan & status
 
-Last updated: 2026-12-01 (session 5: user features, publishing prep)
+Last updated: 2026-12-08 (session 6: published on GitHub)
 
 ## Decisions (final)
 - **Build our own** zero-install, offline, single-file HTML app (not Pairgoth).
@@ -40,21 +40,17 @@ Last updated: 2026-12-01 (session 5: user features, publishing prep)
   data, McM.html, start-screen Remove… with backup).
 - Check: 82/82 tests, 0 errors (1 allowed warning: matching.js 320 lines); browser-test + e2e-test pass in Chrome + Edge.
   Without `tests/fixtures/private/` the 8 real-tournament tests are skipped (by design).
-- **Publishing is half done:** NOT on GitHub yet. Waiting for the user to run `! gh auth login`. Then: (1) rewrite
-  history with `git filter-branch` — tree-filter = `python tests/fixtures/private/anonymise.py .` (name/PIN mapping;
-  private, holds the real names, never commit it) + delete
-  `tests/fixtures/{T261031D,T250111F,T260117M,E140727A}.egd.txt` and rename `registration-sample.reg.html`; env-filter =
-  `<id>+<login>@users.noreply.github.com`; then verify `git log -p --all | grep -i` finds no real names / gmail;
-  (2) `gh repo create McM --public --source . --push`; (3) `gh release create v0.9.0 dist/McM.html`.
+- **Published (2026-12-08):** public repo https://github.com/to1al/McM, release v0.9.0 with `dist/McM.html`.
+  History was rewritten (anonymised, real fixtures removed, no-reply e-mail; local `user.email` set to it).
+  New releases: `gh release create vX.Y.Z dist/McM.html`. Never commit `tests/fixtures/private/`.
 - **Open questions for the user:** (1) M3 click-through feedback; (2) a real MacMahon 3.10 .xml save + its EGD export,
   ideally with byes/absences/handicap (finish M4, verify SODOS/handicap); (3) manual saving tests (saving.md 2, 5, 6);
   (4) EGD test upload of an exported file (M8); (5) "must not play each other" for chosen rounds only — wanted?;
   (6) absences: separate points for late entry vs announced absence — wanted?; (7) Chinese-style result notation
-  (B+R / 黑胜) — wanted?; (8) repo name (default `McM`).
+  (B+R / 黑胜) — wanted?.
 - **Known problems:** none failing. EGD forfeit token unverified. Paste-a-table import not built. The user's real
   tournament has many players without rank: their seeding/bye falls back to entry order (they should enter ranks).
-- **Next session: start at** finishing the GitHub publish (steps above) once the user has logged in; then the user's
-  answers; otherwise "Later": table slips, projector mode, OpenGotha import.
+- **Next session: start at** the user's answers; otherwise "Later": table slips, projector mode, OpenGotha import.
 
 ## Milestones
 Each step: ✅ done when its "Done when" holds and `node tools/check.js` passes.
