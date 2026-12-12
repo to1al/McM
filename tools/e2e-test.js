@@ -47,6 +47,15 @@ async function run(name) {
   ok(await p(`MM.app.state.settings.avoid.length === 1`), 'unwanted pair added from the Players screen');
   await p(`$('[data-action=print-doc][data-kind=players]').click(); settle().then(() => true)`);
   ok(await p(`document.querySelectorAll('#print-area tbody tr').length === 13`), 'Players screen: printable player list (13 rows)');
+  // Start adjustment: number box, then the slider (shown on narrow screens); reset to 0 so the rest of the run is unchanged.
+  const adj = (sel, v) => p(`(() => { const e = $('${sel}'); e.value = '${v}'; e.dispatchEvent(new Event('change', { bubbles: true })); return settle().then(() => true); })()`);
+  const id0 = await p(`MM.app.state.players[0].id`), start0 = await p(`MM.scoring.scores(MM.app.state)['${id0}'].mms2`);
+  await adj(`#e-${id0}-adj`, '+2');
+  ok(await p(`MM.app.state.players[0].mmsAdjust === 2 && MM.scoring.scores(MM.app.state)['${id0}'].mms2 === ${start0} + 4`), 'Players screen: start adjustment +2 raises the starting score by 2');
+  await adj(`[data-action=edit-adjust][type=range][data-id=${id0}]`, '-1');
+  ok(await p(`MM.app.state.players[0].mmsAdjust === -1`), 'Players screen: start adjustment slider sets -1');
+  await adj(`#e-${id0}-adj`, '');
+  ok(await p(`MM.app.state.players[0].mmsAdjust === 0`), 'Players screen: empty start adjustment = 0');
   await p(`window.printed = 0; true`);
 
   for (let k = 1; k <= ROUNDS; k++) {

@@ -44,6 +44,8 @@ Last updated: 2026-12-08 (session 6: published on GitHub)
   History was rewritten (anonymised, real fixtures removed, no-reply e-mail; local `user.email` set to it).
   New releases: `gh release create vX.Y.Z dist/McM.html`. Never commit `tests/fixtures/private/`.
   Caution: the private `anonymise.py` maps the user's own surname too, so check LICENSE/credits after running it.
+- Session 7 (2026-12-12): Players screen **Start ±** column (player.mmsAdjust, number box; slider on narrow
+  screens ≤ 560 px); e2e covers it. Not released yet (v0.9.0 has no Start ±).
 - **Open questions for the user:** (1) M3 click-through feedback; (2) a real MacMahon 3.10 .xml save + its EGD export,
   ideally with byes/absences/handicap (finish M4, verify SODOS/handicap); (3) manual saving tests (saving.md 2, 5, 6);
   (4) EGD test upload of an exported file (M8); (5) "must not play each other" for chosen rounds only — wanted?;

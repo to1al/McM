@@ -75,6 +75,8 @@
     topGroupNow: 'Now {n} players: {bar} at {rank} or stronger, {more} added.', topGroupSizeFixed: 'The size was applied when round 1 was paired; use the "Top" ticks on the Players screen now.',
     topGroupCol: 'Top', topGroupColHelp: 'Top group: ticked players start with the top score. Tick or untick to change one player.', topManual: '(set)',
     topWhy_bar: 'In the top group by rank.', topWhy_auto: 'Added to fill the top group size (EGD rating, then rank).', topWhy_tick: 'Put in the top group by you.',
+    mmsAdjustCol: 'Start ±', mmsAdjustHelp: 'Change one player\'s starting MacMahon score by whole points: +1 = one point higher, −1 = one lower. Empty = 0.',
+    mmsAdjustTip: 'Starting score now: {start}', mmsAdjustBad: 'Type a whole number from −30 to +30.',
     topWhy_out: 'Taken out of the top group by you: starts one point below it.', topWhy_no: 'Not in the top group.',
     advanced: 'Advanced settings',
     system: 'Pairing system', swiss: 'Swiss',

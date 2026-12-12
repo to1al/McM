@@ -99,6 +99,10 @@ td.rc small { color: var(--muted); }
 .checklist { list-style: none; padding: 0; } .checklist li { margin: .25rem 0; }
 .checklist li.ok { color: var(--accent); } .checklist li.warn { color: #5c3b00; }
 /* print: just the content (pairings / standings), no controls */
+/* start adjustment (ui/players.js): number box; on narrow screens a slider instead */
+td.adj { white-space: nowrap; } .adj-slide { display: none; align-items: center; gap: .3rem; }
+.adj-slide input[type=range] { width: 7rem; padding: 0; border: 0; } .adj-slide output { min-width: 1.6em; font-variant-numeric: tabular-nums; }
+@media (max-width: 560px) { td.adj .adj-num { display: none; } td.adj .adj-slide { display: inline-flex; } }
 @media (max-width: 560px) { .form .field { grid-template-columns: 1fr; } .form .field .help { grid-column: 1; } }
 @media print {
   .app-header, .steps, .next-bar, .banner, .no-print, button.link { display: none !important; }

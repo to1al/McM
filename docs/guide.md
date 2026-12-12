@@ -18,6 +18,8 @@ highlighted button always shows the next thing to do.
    **Use the estimate from the rank** (it fills all missing ratings at once; undo takes it back). On the Players screen the **Top** column shows who is in;
    tick or untick a player to move them in or out (an unticked player starts one point below the group).
    The size is applied when round 1 is paired; after that only the ticks change the group.
+   **Start ±** (Players screen, MacMahon only): raise or lower one player's starting score by whole points
+   (+1 = one point higher). Hover the box to see the starting score. On a narrow screen it is a slider.
    *Advanced settings* holds the system, bottom bar, handicap, komi, overtime, scores for byes and missed rounds,
    and the placement order (usually MMS → SOS → SOSOS). Every field has a short explanation.
 3. **Players.**
