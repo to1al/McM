@@ -34,21 +34,21 @@
 
   /**
    * Scores after the first `upTo` rounds (default: all paired rounds).
-   * @returns {Object<string, {mms2:number, initial2:number, wins:number, games:number, byes:number, absent:number, noShow:number, colourBal:number, opponents:string[]}>}
+   * @returns {Object<string, {mms2:number, initial2:number, wins:number, games:number, byes:number, absent:number, noShow:number, colourBal:number, lastColour:('B'|'W'|null), opponents:string[]}>}
    */
   function scores(state, upTo) {
     var st = state.settings, out = {}, top = MM.topGroup.members(state);
     if (upTo == null) upTo = state.rounds.length;
     state.players.forEach(function (p) {
       var i = initial2(p, st, !!top[p.id]);
-      out[p.id] = { mms2: i, initial2: i, wins: 0, games: 0, byes: 0, absent: 0, noShow: 0, colourBal: 0, opponents: [] };
+      out[p.id] = { mms2: i, initial2: i, wins: 0, games: 0, byes: 0, absent: 0, noShow: 0, colourBal: 0, lastColour: null, opponents: [] };
     });
     for (var r = 0; r < upTo; r++) {
       var round = state.rounds[r], seen = {};
       round.pairs.forEach(function (g) {
         var b = out[g.black], w = out[g.white];
         seen[g.black] = seen[g.white] = true;
-        b.colourBal++; w.colourBal--;
+        b.colourBal++; w.colourBal--; b.lastColour = 'B'; w.lastColour = 'W';
         b.opponents.push(g.white); w.opponents.push(g.black);
         if (g.result === null) return; // not finished yet: no points
         b.games++; w.games++;
@@ -69,11 +69,12 @@
 
   /**
    * Tie-breakers after the first `upTo` rounds, matching MacMahon 3.10 (verified on T261031D):
-   * - MMS for placement leaves out the points for rounds not played (absentScore2); pairing and SOS include them.
+   * - MMS for placement leaves out the points for rounds not played (absentScore2), unless settings.placeAbsent 'with'; pairing and SOS include them.
    * - an opponent counts with their MMS rounded down to whole points, minus the handicap stones they gave
    *   (as white) or plus the stones they received; a round without a game (bye, absent) counts as a
    *   virtual opponent with the player's own starting MMS.
    *   settings.sosHalf 'keep': the opponent's ½ is kept instead of rounded down (SOSOS and SODOS follow).
+   * - MMS (placement): settings.placeAbsent 'with' counts the absence points too, rounded down to a whole point.
    * - SOSOS: sum of the opponents' SOS; a round without a game counts own starting MMS × rounds.
    * - SODOS: like SOS, but only beaten opponents (½ for a draw).
    * @returns {Object<string, {MMS:number, NBW:number, SOS:number, SOSOS:number, SODOS:number, parts:Array}>}
@@ -87,7 +88,8 @@
     var val = function (id) { return keep ? sc[id].mms2 / 2 : Math.floor(sc[id].mms2 / 2); };
     state.players.forEach(function (p) {
       var x = sc[p.id];
-      out[p.id] = { MMS: (x.mms2 - x.absent * state.settings.absentScore2) / 2, NBW: x.wins, SOS: 0, SOSOS: 0, SODOS: 0, parts: [] };
+      var place = state.settings.placeAbsent === 'with' ? Math.floor(x.mms2 / 2) : (x.mms2 - x.absent * state.settings.absentScore2) / 2;
+      out[p.id] = { MMS: place, NBW: x.wins, SOS: 0, SOSOS: 0, SODOS: 0, parts: [] };
     });
     for (var r = 0; r < upTo; r++) {
       var round = state.rounds[r], seen = {};

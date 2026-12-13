@@ -1,4 +1,4 @@
-// tests/sos-avoid.test.js: settings.sosHalf (SOS keeps or rounds down an opponent's ½) and settings.avoidClub / avoidCountry 'strong' (pairing); schema 9 → 10. Made-up players.
+// tests/sos-avoid.test.js: settings.sosHalf (SOS keeps or rounds down an opponent's ½), placeAbsent (absence points in placement) and avoidClub / avoidCountry 'strong' (pairing); schema 9 → 10 → 11. Made-up players.
 'use strict';
 const assert = require('assert');
 const A = (s, n, p) => MM.actions.apply(s, n, p);
@@ -61,5 +61,29 @@ test('schema 9 → 10 adds sosHalf "down" and normal club/country avoidance (beh
   assert.strictEqual(r.migratedFrom, 9);
   const st = r.record.state.settings;
   assert.deepStrictEqual([st.sosHalf, st.avoidClub, st.avoidCountry], ['down', 'normal', 'normal']);
+  assert.deepStrictEqual(MM.model.validate(r.record.state), []);
+});
+
+test('placeAbsent: placement MMS without absence points (default) or with them, rounded down', () => {
+  // p3 absent in round 1 (½ point, or 1 point below): without = starting MMS; with = + the absence points, rounded down.
+  const s = withHalf(), id = 'p3', start = MM.scoring.scores(s)[id].initial2 / 2;
+  assert.strictEqual(s.settings.placeAbsent, 'without');
+  assert.strictEqual(MM.scoring.tiebreaks(s)[id].MMS, start);
+  const w = A(s, 'setSetting', { field: 'placeAbsent', value: 'with' });
+  assert.strictEqual(MM.scoring.tiebreaks(w)[id].MMS, start, '½ rounded down');
+  const w1 = A(w, 'setSetting', { field: 'absentScore2', value: 2 });
+  assert.strictEqual(MM.scoring.tiebreaks(w1)[id].MMS, start + 1, 'a whole absence point counts');
+  assert.strictEqual(MM.scoring.tiebreaks(A(w1, 'setSetting', { field: 'placeAbsent', value: 'without' }))[id].MMS, start);
+  assert.ok(MM.model.validate(A(s, 'setSetting', { field: 'placeAbsent', value: 'maybe' })).length, 'unknown value refused');
+});
+
+test('schema 10 → 11 adds placeAbsent "without" (behaviour unchanged)', () => {
+  const s = MM.model.newTournament('t4', { name: 'Old' });
+  s.schema = 10; delete s.settings.placeAbsent;
+  const P = MM.persist, rec = { app: 'McM', schema: 10, id: 't4', rev: 1, savedAt: 'x', hash: P.hash(JSON.stringify(s)), state: s };
+  const r = P.parse(JSON.stringify(rec));
+  assert.ok(r.ok, r.error);
+  assert.strictEqual(r.migratedFrom, 10);
+  assert.strictEqual(r.record.state.settings.placeAbsent, 'without');
   assert.deepStrictEqual(MM.model.validate(r.record.state), []);
 });

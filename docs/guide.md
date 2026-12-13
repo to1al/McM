@@ -21,7 +21,8 @@ highlighted button always shows the next thing to do.
    **Start ±** (Players screen, MacMahon only): raise or lower one player's starting score by whole points
    (+1 = one point higher). Hover the box to see the starting score. On a narrow screen it is a slider.
    *Advanced settings* holds the system, bottom bar, handicap, komi, overtime, scores for byes and missed rounds,
-   the placement order (usually MMS → SOS → SOSOS), whether SOS keeps an opponent's ½ point or rounds it down, and
+   the placement order (usually MMS → SOS → SOSOS), whether SOS keeps an opponent's ½ point or rounds it down, whether the standings count the points for missed
+   rounds (*count them* = as OpenGotha and big tournaments such as the European Go Congress), and
    how strongly to keep players from the same club or the same country apart (*strongly* = an opponent up to
    2 points apart rather than a clubmate / compatriot: good for international tournaments). Every field has a short explanation.
 3. **Players.**
@@ -54,7 +55,8 @@ The Results screen lists the winners (ties marked) and adds a prize column to th
 ## Each round
 
 1. **Make pairing.** The program avoids rematches, keeps scores close, separates clubs where it
-   can, and balances colours. Hover over a board number to see *why* that pairing was chosen.
+   can, and balances colours: each player gets the other colour than in their last game where possible
+   (with handicap the weaker player always takes black). Hover over a board number to see *why* that pairing was chosen.
 2. **Change it if needed.**
    - Drag a player onto another player to swap them (onto the opponent = swap colours; onto the
      bye = swap with the bye).

@@ -49,7 +49,7 @@ function toState(parsed) {
 function replay(parsed, weights) {
   const { players, rounds } = parsed, byPlace = new Map(players.map(p => [p.place, p]));
   const state = new Map(players.map(p => [id(p.place), {
-    id: id(p.place), place: p.place, mms2: initialMms2(p), club: clubOf(p.club), country: p.country, colourBal: 0
+    id: id(p.place), place: p.place, mms2: initialMms2(p), club: clubOf(p.club), country: p.country, colourBal: 0, lastColour: null
   }]));
   const played = new Set(), out = [];
   rounds.forEach((r, ri) => {
@@ -65,7 +65,7 @@ function replay(parsed, weights) {
     for (const g of r.pairs) {
       const b = state.get(id(g.black)), w = state.get(id(g.white));
       played.add(b.id + '|' + w.id).add(w.id + '|' + b.id);
-      b.colourBal++; w.colourBal--;
+      b.colourBal++; w.colourBal--; b.lastColour = 'B'; w.lastColour = 'W';
       if (g.winner === 'b') b.mms2 += 2; else if (g.winner === 'w') w.mms2 += 2; else { b.mms2++; w.mms2++; }
     }
     for (const a of absent) state.get(a).mms2 += zero2(byPlace.get(state.get(a).place).zero[ri]); // a round without a game

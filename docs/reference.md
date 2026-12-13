@@ -128,7 +128,14 @@
 - OpenGotha 2025: MMS, SOS, SODOS, SOSOS all equal (T250726B, T250720H); standings = MMS **with** absence points
   (rounded down) > SOS > SODOS, exact. 2015 MacMahon and Vienna T260620E also place by MMS with absence points.
   2023 MacMahon places by ScoreX = our placement MMS **without** absence points (as T261031D). So placement
-  with/without absence points differs by program/version (no setting yet).
+  with/without absence points differs by program/version: **setting `placeAbsent`** ('without' default / 'with',
+  rounded down). With it, T250726B, T250720H (tie-breakers MMS > SOS > SODOS > SOSOS) and Vienna T260620E standings
+  are exact.
+- Colours (2026-12-13): players should alternate colours each round (the user's recommendation). Before, an even
+  balance gave colours by round number; now `due()` in core/pairing.js = the less-played colour, else the other one
+  than last game, plus weight `colourAlt` 5e4 (< `colour` 1e5) for a pair where one must repeat. Replay of 12 real
+  tournaments: colour repeats 4251 → 2290 (real: 4427, incl. forced handicap colours); MMS gaps / club / country
+  unchanged; |blacks − whites| ≥ 2: 867 → 872.
 - SOS differs only for players with rounds without a game (virtual opponent): T250720G players who skipped the first
   week have SOS 8–32 higher in the file; 2023 late starters differ both ways; 2015 weekend: 3 bye players +1.
   Rule not found.

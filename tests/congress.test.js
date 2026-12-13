@@ -19,8 +19,8 @@ function weeks(a, b) {
 }
 
 // ---- Pairing: each round replayed from the real situation before it ---------------------------------------------
-// Ours: no rematch, worst MMS gap per round never bigger, total gaps smaller. Club / country / colour are not
-// asserted: the 2025 OpenGotha pairings have a few fewer of those, at bigger MMS gaps (ours puts MMS first).
+// Ours: no rematch, worst MMS gap per round never bigger, total gaps smaller, fewer colour repeats (players alternate).
+// Club / country / colour balance are not asserted: the 2025 OpenGotha pairings have a few fewer of those, at bigger MMS gaps (ours puts MMS first).
 const PAIRING = [['E150801B', 504, 5], [['E150726A', 'E150803A'], 761, 10], ['T230723B', 670, 10], ['T230723C', 344, 8],
   ['T250726B', 562, 5], ['T250720G', 616, 10], ['T250720H', 390, 8]];
 for (const [files, players, rounds] of PAIRING) {
@@ -34,7 +34,7 @@ for (const [files, players, rounds] of PAIRING) {
       assert.strictEqual(r.ours.rematches, 0, 'round ' + r.round + ' rematch');
       assert.ok(r.ours.mmsDiffMax <= r.real.mmsDiffMax, 'round ' + r.round + ' max MMS difference');
     }
-    for (const k of ['mmsDiffSum', 'mmsDiffSq']) assert.ok(sum(rs, 'ours', k) < sum(rs, 'real', k), k);
+    for (const k of ['mmsDiffSum', 'mmsDiffSq', 'colourRepeat']) assert.ok(sum(rs, 'ours', k) < sum(rs, 'real', k), k);
   });
 }
 
@@ -45,7 +45,7 @@ function numbers(p) {
 }
 
 // OpenGotha 2025 (absent '0=' ½, late '0-' 0): every MMS, SOS, SODOS, SOSOS equal; their standings are
-// MMS incl. absence points (rounded down) > SOS > SODOS, and ours sorted that way give the same order.
+// MMS incl. absence points (rounded down) > SOS > SODOS > SOSOS: ours with placeAbsent 'with' give the same order.
 for (const file of ['T250726B', 'T250720H']) {
   realTest(file + ' (Congress, OpenGotha): MMS, SOS, SODOS, SOSOS and the standings order equal the real ones', [file], p => {
     const o = numbers(p);
@@ -53,8 +53,10 @@ for (const file of ['T250726B', 'T250720H']) {
       assert.strictEqual(Math.floor(o[i].mms), x.nums[0], x.place + ': MMS');
       ['SOS', 'SODOS', 'SOSOS'].forEach((k, c) => assert.strictEqual(o[i][k], x.nums[c + 1], x.place + ': ' + k));
     });
-    const order = o.map((v, i) => i).sort((a, b) => Math.floor(o[b].mms) - Math.floor(o[a].mms) || o[b].SOS - o[a].SOS || o[b].SODOS - o[a].SODOS || a - b);
-    assert.deepStrictEqual(order, o.map((v, i) => i), 'standings order');
+    const s = toState(p);
+    s.settings.placeAbsent = 'with';
+    s.settings.tiebreak = ['MMS', 'SOS', 'SODOS', 'SOSOS'];
+    assert.deepStrictEqual(MM.scoring.standings(s).map(r => s.players.indexOf(r.player) + 1), p.players.map(x => x.place), 'standings order');
   });
 }
 

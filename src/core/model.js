@@ -81,7 +81,7 @@
    * @property {?string} result  one of RESULTS
    * @property {number} handicap  stones (0 = even game; komi then from settings)
    */
-  var SCHEMA = 10;
+  var SCHEMA = 11;
   // null = not played yet; B / W = winner; D = draw (jigo); B! / W! = win by forfeit; L = both lose; V = both win.
   var RESULTS = [null, 'B', 'W', 'D', 'B!', 'W!', 'L', 'V'];
   // MMS = MacMahon score, NBW = number of wins, SOS/SOSOS/SODOS = tie-breakers (core/scoring.js, M6).
@@ -93,6 +93,7 @@
     time: { basic: 60, overtime: 'japanese', periods: 5, seconds: 30, stones: 25 },
     absentScore2: 1, byeScore2: 1, // ½ point each: as MacMahon 3.10 did in T261031D
     sosHalf: 'down',                // SOS: each opponent's MMS rounded 'down' to a whole point (T261031D) or ½ 'keep' (T261017A)
+    placeAbsent: 'without',         // placement MMS 'without' absence points (MacMahon 3.10, T261031D) or 'with' them, rounded down (OpenGotha, Congress 2015/2025)
     avoidClub: 'normal', avoidCountry: 'normal', // pairing: 'strong' accepts up to a 2-point MMS gap to avoid (core/pairing.js)
     prizes: { currency: 'EUR', ties: 'shared', list: [] },
     avoid: []
@@ -225,6 +226,7 @@
       !num(t.periods, 0, 100) || !num(t.seconds, 0, 3600) || !num(t.stones, 0, 200)) e.push('settings.time invalid');
     if (!Number.isInteger(st.absentScore2) || !Number.isInteger(st.byeScore2)) e.push('settings: absent/bye scores must be whole half-points');
     if (!oneOf(st.sosHalf, ['down', 'keep'])) e.push('settings.sosHalf must be down or keep');
+    if (!oneOf(st.placeAbsent, ['without', 'with'])) e.push('settings.placeAbsent must be without or with');
     if (!oneOf(st.avoidClub, ['normal', 'strong']) || !oneOf(st.avoidCountry, ['normal', 'strong'])) e.push('settings.avoidClub/avoidCountry must be normal or strong');
   }
 

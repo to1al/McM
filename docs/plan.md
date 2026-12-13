@@ -25,6 +25,7 @@ Last updated: 2026-12-13 (session 8: Congress validation)
 - Ordering strength = EGD rating first (`MM.rank.strength`: GoR, else 2100 + 100 × rank value), then rank: seeding,
   bye (lowest score, then lowest strength, fewest byes first), top-group fill.
 - Top group = rank (top bar) + optional size + per-player ticks both ways; fill frozen into ticks at round 1.
+- Placement MMS without absence points (default) or with (`placeAbsent`, 2026-12-13). Colours alternate.
 - SOS ½: setting, default round down (MacMahon 3.10 / T261031D); 'keep' matches T261017A. Club/country avoidance:
   'normal' (inside a score group) or 'strong' (up to 2 points apart), separately for club and country (2026-12-11).
 - Prizes: categories with per-category "cumulative"; non-cumulative = a player keeps only the biggest; ties shared or full.
@@ -40,7 +41,7 @@ Last updated: 2026-12-13 (session 8: Congress validation)
   winners; **Excel** export (`core/xlsx.js`, `ui/export-xlsx.js`; opened in real Excel); print row + player-list print;
   SOS checked on 3 more real tournaments; credits/About/LICENSE; publishing prep (private fixtures, anonymised test
   data, McM.html, start-screen Remove… with backup).
-- Check: 112/112 tests, 0 errors (1 allowed warning: matching.js 320 lines); browser-test + e2e-test pass in Chrome + Edge.
+- Check: 115/115 tests, 0 errors (1 allowed warning: matching.js 320 lines); browser-test + e2e-test pass in Chrome + Edge.
   Without `tests/fixtures/private/` the 8 real-tournament tests are skipped (by design).
 - Session 6: **published (2026-12-08):** public repo https://github.com/to1al/McM, release v0.9.0 with `dist/McM.html`.
   History was rewritten (anonymised, real fixtures removed, no-reply e-mail; local `user.email` set to it).
@@ -62,8 +63,9 @@ Last updated: 2026-12-13 (session 8: Congress validation)
 - Session 8 (2026-12-13): validated against 7 European Go Congress tournaments (2015/2023/2025, from EGD card pages
   the user saved; `tools/egd-card.js` → private fixtures). Parser: bare `-` = no game; replay: `0-` = no-show (0),
   places may have gaps. Findings in reference.md "European Go Congress tournaments"; tests: congress.test.js.
-  Possible next steps for the user to decide: setting "placement MMS counts absence points" (OpenGotha / 2015
-  MacMahon style); the SOS virtual-opponent rule for unplayed rounds (not found yet).
+  The user then asked for, and got: **setting `placeAbsent`** (Setup → Advanced, schema 10 → 11) and **colour
+  alternation** (each player the other colour than last game where possible; `colourAlt` weight). Browser + e2e pass.
+  Still open: the SOS virtual-opponent rule for unplayed rounds (differs by program; not found).
 - **Known problems:** none failing. EGD forfeit token unverified. Paste-a-table import not built. The user's real
   tournament has many players without rank: their seeding/bye falls back to entry order (they should enter ranks).
 - **Next session: start at** the user's answers; otherwise "Later": table slips, projector mode, OpenGotha import.

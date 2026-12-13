@@ -20,7 +20,8 @@
     seedFirst: 'fold',       // rounds 1..seedFirstRounds: split-and-fold (1st of the top half meets the last of the bottom half)
     seedFirstRounds: 2,
     seedLater: 'slip',       // later rounds: split-and-slip (1st meets the 1st of the bottom half)
-    colour: 100000           // both players are due the same colour
+    colour: 100000,          // both players are due the same colour to even out blacks and whites
+    colourAlt: 50000         // one of them must repeat last game's colour (alternating is recommended); < colour
   };
   // settings.avoidClub / avoidCountry 'strong': more than a 2-point MMS gap (16e6), so the pairing accepts gaps up to
   // 2 points to keep clubmates / compatriots apart (as the real Velika Gorica 2025 pairing; tests/real-tournaments.test.js).
@@ -36,7 +37,7 @@
 
   /**
    * One pair's cost with a breakdown (for "why this pairing?").
-   * a, b: {id, mms2, club, country, colourBal (= blacks − whites so far)}; pairRound adds pos/size (place in the group of equal MMS)
+   * a, b: {id, mms2, club, country, colourBal (= blacks − whites so far), lastColour ('B'|'W'|null)}; pairRound adds pos/size (place in the group of equal MMS)
    * ctx: {played: Set of 'idA|idB' (both orders), avoid?: Set (same form), round?: number, w: weights}
    */
   function explain(a, b, ctx) {
@@ -48,7 +49,8 @@
     if (w.sameCountry && a.country && a.country === b.country) parts.sameCountry = w.sameCountry;
     var sd = seedDistance(a, b, (ctx.round || 1) <= w.seedFirstRounds ? w.seedFirst : w.seedLater);
     if (sd && w.seeding) parts.seeding = Math.round(w.seeding * sd / a.size);
-    if ((a.colourBal > 0 && b.colourBal > 0) || (a.colourBal < 0 && b.colourBal < 0)) parts.colour = w.colour;
+    var da = due(a), db = due(b);
+    if (da && da === db) parts.colour = a.colourBal && b.colourBal ? w.colour : (w.colourAlt || 0);
     var total = 0;
     for (var k in parts) total += parts[k];
     return { total: total, parts: parts };
@@ -108,8 +110,20 @@
     return out;
   }
 
-  // Black goes to the player who had black less often; on a tie, alternate by round (deterministic).
+  // The colour a player should get next: the one they had less often; when even, the other one than last game
+  // (players alternate colours each round, as recommended). null = no preference (first game).
+  function due(p) {
+    if (p.colourBal) return p.colourBal > 0 ? 'W' : 'B';
+    return p.lastColour === 'B' ? 'W' : p.lastColour === 'W' ? 'B' : null;
+  }
+
+  // Each player gets their due colour; when both are due the same one, evening out blacks and whites wins over
+  // alternating (the bigger imbalance first); no preference left: alternate by round (deterministic).
   function colours(a, b, round) {
+    var da = due(a), db = due(b);
+    if (da && db && da !== db) return da === 'B' ? [a.id, b.id] : [b.id, a.id];
+    if (da && !db) return da === 'B' ? [a.id, b.id] : [b.id, a.id];
+    if (db && !da) return db === 'B' ? [b.id, a.id] : [a.id, b.id];
     if (a.colourBal !== b.colourBal) return a.colourBal < b.colourBal ? [a.id, b.id] : [b.id, a.id];
     return round % 2 ? [b.id, a.id] : [a.id, b.id];
   }

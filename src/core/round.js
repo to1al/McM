@@ -21,7 +21,7 @@
 
   var rankOf = function (p) { var v = MM.rank.parse(p.rank); return v === null ? -99 : v; };
   var num = function (p) { return +p.id.slice(1); };
-  var info = function (p, sc) { return { id: p.id, mms2: sc[p.id].mms2, club: p.club, country: p.country, colourBal: sc[p.id].colourBal }; };
+  var info = function (p, sc) { return { id: p.id, mms2: sc[p.id].mms2, club: p.club, country: p.country, colourBal: sc[p.id].colourBal, lastColour: sc[p.id].lastColour }; };
 
   var gor = function (p) { return MM.rank.strength(p); };
   /** Seeding order: MMS, then EGD rating (estimated from the rank when missing), then rank, then entry order. */

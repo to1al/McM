@@ -68,10 +68,14 @@ realTest('T260718A (MacMahon): MMS, SOS, SOSOS and the standings equal the real 
   sameNumbers(p, { mmsAll: 0, MMS: 2, SOS: 3, SOSOS: 4 }));
 realTest('T260918A (MacMahon, tie-breakers MMS, SOS): MMS, SOS and the standings equal the real ones', ['T260918A'], p =>
   sameNumbers(p, { mmsAll: 0, MMS: 2, SOS: 3 }, ['MMS', 'SOS']));
-// OpenGotha, a bye ("0+") worth 1 point: every MMS, SOS and SOSOS equal (its standings keep absence points: not compared).
-realTest('T260620E (OpenGotha): MMS, SOS and SOSOS equal the real ones', ['T260620E'], p => {
+// OpenGotha, a bye ("0+") worth 1 point: every MMS, SOS and SOSOS equal; its standings count absence points
+// (placeAbsent 'with'): same order.
+realTest('T260620E (OpenGotha): MMS, SOS, SOSOS and (absence points counted) the standings equal the real ones', ['T260620E'], p => {
   const o = ours(p);
   p.players.forEach((x, i) => ['mmsAll', 'SOS', 'SOSOS'].forEach((k, c) => assert.strictEqual(o.at(i)[k], x.nums[c], x.place + ': ' + k)));
+  const s = toState(p);
+  s.settings.placeAbsent = 'with';
+  assert.deepStrictEqual(MM.scoring.standings(s).map(r => s.players.indexOf(r.player) + 1), p.players.map(x => x.place), 'standings order');
 });
 realTest('T260925A (round robin, MMS then SODOS): SODOS and the standings equal the real ones', ['T260925A'], p =>
   sameNumbers(p, { mmsAll: 0, SODOS: 2 }, ['MMS', 'SODOS']));

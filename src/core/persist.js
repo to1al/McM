@@ -52,7 +52,9 @@
     // 8 → 9: per-round list of players who did not come (penalised).
     8: function (s) { s.rounds.forEach(function (r) { r.noShow = []; }); s.schema = 9; return s; },
     // 9 → 10: SOS ½ rounding; how strongly to avoid same club / country (old behaviour kept).
-    9: function (s) { s.settings.sosHalf = 'down'; s.settings.avoidClub = s.settings.avoidCountry = 'normal'; s.schema = 10; return s; }
+    9: function (s) { s.settings.sosHalf = 'down'; s.settings.avoidClub = s.settings.avoidCountry = 'normal'; s.schema = 10; return s; },
+    // 10 → 11: placement MMS with or without absence points (old behaviour: without).
+    10: function (s) { s.settings.placeAbsent = 'without'; s.schema = 11; return s; }
   };
 
   /**

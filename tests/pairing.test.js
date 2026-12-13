@@ -18,6 +18,18 @@ test('pairing: equal groups pair inside, rematches avoided, colours balanced', (
   assert.deepStrictEqual(col.pairs, [['y', 'x']], 'black goes to the one who had white more');
 });
 
+test('pairing: colours alternate (even balance: the other colour than last game); balance comes first', () => {
+  const two = (a, b, round) => MM.pairing.pairRound([a, b], { played: new Set(), round }).pairs[0];
+  // Both even (B then W / W then B): each gets the other colour than last time, in odd and even rounds alike.
+  for (const round of [3, 4]) assert.deepStrictEqual(two(pl('x', 4, { lastColour: 'B' }), pl('y', 4, { lastColour: 'W' }), round), ['y', 'x']);
+  // An imbalance wins over alternating: x had white more, y had white last but is even.
+  assert.deepStrictEqual(two(pl('x', 4, { colourBal: -1, lastColour: 'B' }), pl('y', 4, { lastColour: 'W' }), 3), ['x', 'y']);
+  // The pairing prefers pairs where both can alternate: a,b had black last; c,d white.
+  const ps = [pl('a', 6, { lastColour: 'B' }), pl('b', 6, { lastColour: 'B' }), pl('c', 6, { lastColour: 'W' }), pl('d', 6, { lastColour: 'W' })];
+  const r = MM.pairing.pairRound(ps, { played: new Set(), round: 3 });
+  for (const [black, white] of r.pairs) assert.ok('cd'.includes(black) && 'ab'.includes(white), 'alternated: ' + black + '-' + white);
+});
+
 test('pairing: same club avoided inside a group, not by crossing groups', () => {
   const inGroup = [pl('a', 10, { club: 'K' }), pl('b', 10, { club: 'K' }), pl('c', 10), pl('d', 10)];
   assert.ok(!MM.pairing.pairRound(inGroup, noHistory).pairs.some(p => p.includes('a') && p.includes('b')));
