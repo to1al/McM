@@ -1,6 +1,6 @@
 # Plan & status
 
-Last updated: 2026-12-08 (session 6: published on GitHub)
+Last updated: 2026-12-13 (session 7b merged with v0.9.1)
 
 ## Decisions (final)
 - **Build our own** zero-install, offline, single-file HTML app (not Pairgoth).
@@ -53,11 +53,12 @@ Last updated: 2026-12-08 (session 6: published on GitHub)
   (4) EGD test upload of an exported file (M8); (5) "must not play each other" for chosen rounds only — wanted?;
   (6) absences: separate points for late entry vs announced absence — wanted?; (7) Chinese-style result notation
   (B+R / 黑胜) — wanted?.
-- Session 7 (2026-12-11): validated against 7 more real tournaments the user added (copied to
+- Session 7b (2026-12-11): validated against 7 more real tournaments the user added (copied to
   `tests/fixtures/private/`; `tournaments results/` is git-ignored). Parser reads ½ marks, `?` flags, forfeits; `0+` = bye.
   Findings in reference.md "Seven more real tournaments". The user asked for, and got (schema 9 → 10, Setup → Advanced):
   `settings.sosHalf` ('down'/'keep'), `settings.avoidClub` / `avoidCountry` ('normal'/'strong'). Tests: sos-avoid.test.js,
   real-tournaments.test.js (½-kept files now exact). Browser + e2e tests pass (Chrome); Setup screenshot checked EN + PL.
+  Made in a separate local copy, merged with v0.9.1 (Start ±) on 2026-12-13; check + e2e pass after the merge. Not yet released.
 - **Known problems:** none failing. EGD forfeit token unverified. Paste-a-table import not built. The user's real
   tournament has many players without rank: their seeding/bye falls back to entry order (they should enter ranks).
 - **Next session: start at** the user's answers; otherwise "Later": table slips, projector mode, OpenGotha import.
