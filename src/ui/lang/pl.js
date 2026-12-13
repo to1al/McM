@@ -69,6 +69,8 @@
     topBar: 'Grupa czołowa', noBar: '(brak)', topGroupStronger: 'i silniejsi, uzupełnione do', topGroupPlayers: 'graczy',
     topBarHelp: 'Gracze z grupy czołowej zaczynają z tym samym wynikiem, więc grają między sobą. Bez liczby: tylko ta ranga i silniejsi; z liczbą dochodzą najsilniejsi gracze poniżej (wg rankingu EGD, potem rangi; bez rankingu = szacunek z rangi). Pojedynczych graczy zmienisz znacznikami „Czoł.” na ekranie Gracze.',
     topGroupNow: 'Teraz graczy: {n} ({bar} z rangą {rank} lub wyższą, {more} dodanych).', topGroupSizeFixed: 'Liczbę zastosowano przy kojarzeniu rundy 1; teraz używaj znaczników „Czoł.” na ekranie Gracze.',
+    mmsAdjustCol: 'Start ±', mmsAdjustHelp: 'Zmień wynik startowy MacMahona jednego gracza o całe punkty: +1 = o punkt wyżej, −1 = o punkt niżej. Puste = 0.',
+    mmsAdjustTip: 'Wynik startowy teraz: {start}', mmsAdjustBad: 'Wpisz liczbę całkowitą od −30 do +30.',
     topGroupCol: 'Czoł.', topGroupColHelp: 'Grupa czołowa: zaznaczeni gracze zaczynają z najwyższym wynikiem. Zaznacz lub odznacz, aby zmienić jednego gracza.', topManual: '(ręcznie)',
     topWhy_bar: 'W grupie czołowej dzięki randze.', topWhy_auto: 'Dodany do uzupełnienia grupy czołowej (ranking EGD, potem ranga).', topWhy_tick: 'Dodany do grupy czołowej przez Ciebie.',
     topWhy_out: 'Wyjęty z grupy czołowej przez Ciebie: zaczyna o punkt niżej.', topWhy_no: 'Poza grupą czołową.',
