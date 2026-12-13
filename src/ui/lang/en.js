@@ -87,6 +87,12 @@
     seconds: 'seconds', stonesIn: 'stones in', secondsPerMove: 'seconds per move',
     absentScore: 'Score for a round not played', absentHelp: 'A player who skips a round gets this many points for the pairing and for the opponents’ SOS, but not for the final placement (as MacMahon 3.10, which used ½).',
     byeScore: 'Score for a bye', byeHelp: 'With an odd number of players, one gets a bye (no game) and this many points.',
+    sosHalf: 'Half points in SOS', sosHalf_down: 'Round each opponent down (MacMahon default)', sosHalf_keep: 'Keep the ½',
+    sosHalfHelp: 'An opponent who skipped a round may have a score with ½. Most MacMahon tournaments round it down to a whole point in SOS; some keep the ½ (SOS like 98½). Use what your tournament rules say.',
+    avoidClub: 'Players from the same club', avoidCountry: 'Players from the same country',
+    avoid_normal: 'Avoid when the scores allow', avoid_strong: 'Avoid strongly (up to 2 points apart)',
+    avoidClubHelp: 'Normal: clubmates are kept apart only inside a group with the same score. Strongly: a player may meet an opponent up to 2 points higher or lower instead of a clubmate.',
+    avoidCountryHelp: 'Strongly is for international tournaments where players came to meet other countries: an opponent up to 2 points apart is chosen instead of a compatriot.',
     tiebreak: 'Placement order', tiebreakHelp: 'Players are placed by the first criterion; the next ones decide ties. Usual: MMS, SOS, SOSOS.', tbNone: '(end)',
     // players
     addPlayerTitle: 'Add a player:',

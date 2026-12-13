@@ -73,6 +73,7 @@
    * - an opponent counts with their MMS rounded down to whole points, minus the handicap stones they gave
    *   (as white) or plus the stones they received; a round without a game (bye, absent) counts as a
    *   virtual opponent with the player's own starting MMS.
+   *   settings.sosHalf 'keep': the opponent's ½ is kept instead of rounded down (SOSOS and SODOS follow).
    * - SOSOS: sum of the opponents' SOS; a round without a game counts own starting MMS × rounds.
    * - SODOS: like SOS, but only beaten opponents (½ for a draw).
    * @returns {Object<string, {MMS:number, NBW:number, SOS:number, SOSOS:number, SODOS:number, parts:Array}>}
@@ -81,7 +82,9 @@
   function tiebreaks(state, upTo) {
     if (upTo == null) upTo = state.rounds.length;
     var sc = scores(state, upTo), out = {};
-    var val = function (id) { return Math.floor(sc[id].mms2 / 2); };
+    // Opponent's MMS incl. absence ½: rounded down to a whole point (MacMahon 3.10 default), or the ½ kept.
+    var keep = state.settings.sosHalf === 'keep';
+    var val = function (id) { return keep ? sc[id].mms2 / 2 : Math.floor(sc[id].mms2 / 2); };
     state.players.forEach(function (p) {
       var x = sc[p.id];
       out[p.id] = { MMS: (x.mms2 - x.absent * state.settings.absentScore2) / 2, NBW: x.wins, SOS: 0, SOSOS: 0, SODOS: 0, parts: [] };

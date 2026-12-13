@@ -1,4 +1,4 @@
-// core/pairing.js: MacMahon round pairing: cost of every possible pair (rematch, unwanted, MMS gap, club, country, seeding, colour) → max-weight perfect matching (core/matching.js) → colours. Exports: MM.pairing.{DEFAULTS, cost, explain, pairRound}.
+// core/pairing.js: MacMahon round pairing: cost of every possible pair (rematch, unwanted, MMS gap, club, country, seeding, colour) → max-weight perfect matching (core/matching.js) → colours. Exports: MM.pairing.{DEFAULTS, STRONG, weights(settings), cost, explain, pairRound}.
 (function () {
   'use strict';
   var MM = globalThis.MM = globalThis.MM || {};
@@ -22,6 +22,17 @@
     seedLater: 'slip',       // later rounds: split-and-slip (1st meets the 1st of the bottom half)
     colour: 100000           // both players are due the same colour
   };
+  // settings.avoidClub / avoidCountry 'strong': more than a 2-point MMS gap (16e6), so the pairing accepts gaps up to
+  // 2 points to keep clubmates / compatriots apart (as the real Velika Gorica 2025 pairing; tests/real-tournaments.test.js).
+  var STRONG = 17000000;
+
+  /** Weights for a tournament: DEFAULTS with the organiser's club / country choice. */
+  function weights(settings) {
+    var w = Object.assign({}, DEFAULTS);
+    if (settings && settings.avoidClub === 'strong') w.sameClub = STRONG;
+    if (settings && settings.avoidCountry === 'strong') w.sameCountry = STRONG;
+    return w;
+  }
 
   /**
    * One pair's cost with a breakdown (for "why this pairing?").
@@ -103,5 +114,5 @@
     return round % 2 ? [b.id, a.id] : [a.id, b.id];
   }
 
-  MM.pairing = { DEFAULTS: DEFAULTS, cost: cost, explain: explain, pairRound: pairRound };
+  MM.pairing = { DEFAULTS: DEFAULTS, STRONG: STRONG, weights: weights, cost: cost, explain: explain, pairRound: pairRound };
 })();

@@ -6,3 +6,5 @@ dist/
 .claude/settings.local.json
 # Real tournament results (tests use them when present; never published)
 tests/fixtures/private/
+# The user's drop folder for real results (copied into tests/fixtures/private/)
+tournaments results/

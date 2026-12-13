@@ -48,7 +48,7 @@
     var seeded = seedSort(list, sc), byId = {};
     seeded.forEach(function (p) { byId[p.id] = p; });
     if (!seeded.length) return { pairs: [], byes: byes };
-    var ctx = { played: playedSet(state.rounds.slice(0, k - 1)), avoid: avoidSet(state), round: k };
+    var ctx = { played: playedSet(state.rounds.slice(0, k - 1)), avoid: avoidSet(state), round: k, w: MM.pairing.weights(state.settings) };
     var res = MM.pairing.pairRound(seeded.map(function (p) { return info(p, sc); }), ctx);
     return {
       pairs: res.pairs.map(function (x) {
@@ -109,7 +109,7 @@
   function boards(state, k) {
     var r = state.rounds[k - 1], sc = MM.scoring.scores(state, k - 1), byId = {};
     state.players.forEach(function (p) { byId[p.id] = p; });
-    var ctx = { played: playedSet(state.rounds.slice(0, k - 1)), avoid: avoidSet(state), round: k };
+    var ctx = { played: playedSet(state.rounds.slice(0, k - 1)), avoid: avoidSet(state), round: k, w: MM.pairing.weights(state.settings) };
     return r.pairs.map(function (g) {
       var b = byId[g.black], w = byId[g.white], warn = [];
       var d = Math.abs(sc[g.black].mms2 - sc[g.white].mms2) / 2;

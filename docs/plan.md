@@ -25,6 +25,8 @@ Last updated: 2026-12-08 (session 6: published on GitHub)
 - Ordering strength = EGD rating first (`MM.rank.strength`: GoR, else 2100 + 100 × rank value), then rank: seeding,
   bye (lowest score, then lowest strength, fewest byes first), top-group fill.
 - Top group = rank (top bar) + optional size + per-player ticks both ways; fill frozen into ticks at round 1.
+- SOS ½: setting, default round down (MacMahon 3.10 / T261031D); 'keep' matches T261017A. Club/country avoidance:
+  'normal' (inside a score group) or 'strong' (up to 2 points apart), separately for club and country (2026-12-11).
 - Prizes: categories with per-category "cumulative"; non-cumulative = a player keeps only the biggest; ties shared or full.
 - No-show: replace on one board (bye/late player, or pair two no-shows' opponents); absent (½) vs penalised (0).
 - Removing a tournament from the browser always downloads a backup first.
@@ -38,7 +40,7 @@ Last updated: 2026-12-08 (session 6: published on GitHub)
   winners; **Excel** export (`core/xlsx.js`, `ui/export-xlsx.js`; opened in real Excel); print row + player-list print;
   SOS checked on 3 more real tournaments; credits/About/LICENSE; publishing prep (private fixtures, anonymised test
   data, McM.html, start-screen Remove… with backup).
-- Check: 82/82 tests, 0 errors (1 allowed warning: matching.js 320 lines); browser-test + e2e-test pass in Chrome + Edge.
+- Check: 100/100 tests, 0 errors (1 allowed warning: matching.js 320 lines); browser-test + e2e-test pass in Chrome + Edge.
   Without `tests/fixtures/private/` the 8 real-tournament tests are skipped (by design).
 - Session 6: **published (2026-12-08):** public repo https://github.com/to1al/McM, release v0.9.0 with `dist/McM.html`.
   History was rewritten (anonymised, real fixtures removed, no-reply e-mail; local `user.email` set to it).
@@ -49,6 +51,11 @@ Last updated: 2026-12-08 (session 6: published on GitHub)
   (4) EGD test upload of an exported file (M8); (5) "must not play each other" for chosen rounds only — wanted?;
   (6) absences: separate points for late entry vs announced absence — wanted?; (7) Chinese-style result notation
   (B+R / 黑胜) — wanted?.
+- Session 7 (2026-12-11): validated against 7 more real tournaments the user added (copied to
+  `tests/fixtures/private/`; `tournaments results/` is git-ignored). Parser reads ½ marks, `?` flags, forfeits; `0+` = bye.
+  Findings in reference.md "Seven more real tournaments". The user asked for, and got (schema 9 → 10, Setup → Advanced):
+  `settings.sosHalf` ('down'/'keep'), `settings.avoidClub` / `avoidCountry` ('normal'/'strong'). Tests: sos-avoid.test.js,
+  real-tournaments.test.js (½-kept files now exact). Browser + e2e tests pass (Chrome); Setup screenshot checked EN + PL.
 - **Known problems:** none failing. EGD forfeit token unverified. Paste-a-table import not built. The user's real
   tournament has many players without rank: their seeding/bye falls back to entry order (they should enter ranks).
 - **Next session: start at** the user's answers; otherwise "Later": table slips, projector mode, OpenGotha import.

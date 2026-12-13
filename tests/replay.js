@@ -21,7 +21,7 @@ function initialMms2(p) {
 
 /**
  * A real tournament as our state (needs core/ loaded): starting MMS via mmsAdjust (the file has no bars),
- * rounds as played; names, rank, country, club ('XXXX' = none) and PIN from the file.
+ * rounds as played, '0+' as a bye worth 1 point; names, rank, country, club ('XXXX' = none) and PIN from the file.
  */
 function toState(parsed) {
   const A = (s, n, p) => MM.actions.apply(s, n, p);
@@ -33,8 +33,11 @@ function toState(parsed) {
     me.mmsAdjust = initialMms2(p) / 2 - (MM.rank.parse(me.rank) + 21);
   }
   const id = place => s.players[place - 1].id;
-  for (const r of parsed.rounds) {
-    s = A(s, 'addRound', { pairs: r.pairs.map(g => [id(g.black), id(g.white), g.hcp]), byes: [] });
+  // '0+' = a bye counted as a win (OpenGotha, Dutch files): our bye with byeScore2 = 1 point; '0=' stays absent (½).
+  if (parsed.players.some(p => p.zero.includes('+'))) s.settings.byeScore2 = 2;
+  for (const [ri, r] of parsed.rounds.entries()) {
+    const byes = r.absent.filter(pl => parsed.players[pl - 1].zero[ri] === '+').map(id);
+    s = A(s, 'addRound', { pairs: r.pairs.map(g => [id(g.black), id(g.white), g.hcp]), byes });
     r.pairs.forEach((g, i) => { s = A(s, 'setResult', { round: s.rounds.length, board: i + 1, result: g.winner === 'b' ? 'B' : g.winner === 'w' ? 'W' : 'D' }); });
   }
   return s;

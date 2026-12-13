@@ -102,6 +102,21 @@
   **without** the absence ½ (column 3), then SOS, then SOSOS. SODOS is not in the file (unverified).
 - `XXXX` = no club. Names: `Surname Firstname`, spaces inside a part become `_` (`Amy_Yimei`).
 
+### Seven more real tournaments (2026-12-11, `tests/real-tournaments.test.js`, files in `tests/fixtures/private/`)
+- MacMahon 3.x writes a ½ as a trailing `=` on a number (`98=` = 98½). Some exports keep the opponent's absence ½
+  in SOS/SOSOS (T261017A, T260704C team league); others round each opponent down (T261031D, T260718A, T260918A).
+  Same submitter for both kinds, so it is probably a MacMahon setting. **Setting `sosHalf`** ('down' default / 'keep').
+- Our numbers equal theirs exactly for the round-down files (MMS, SOS, SOSOS, standings order; Brno used MMS, SOS
+  only) and for the round robin (MMS, SODOS). The ½-kept files match when the rounding is removed (tried, 100%).
+- OpenGotha: `0+` = bye counted as a win; `63+!w0` = forfeit (`!` instead of `/`); `895?` = a flagged number.
+  Vienna (T260620E): MMS/SOS/SOSOS all equal. Velika Gorica (T251213D): SOS = Σ exact opponents' scores, then
+  rounded down once (a third convention); its standings use absence points and other tie-breakers.
+- Pairing replay: 0 rematches; MMS gaps equal or smaller in every round of all six Swiss/MacMahon files. T251213D
+  had 0 same-club pairs (ours 11) at a total MMS gap of 98 (ours 71): their club avoidance is stronger.
+- **Settings `avoidClub` / `avoidCountry`** ('normal' / 'strong'): strong = weight 17e6 (`MM.pairing.STRONG`), just
+  above a 2-point gap (16e6), so up to 2 points apart is accepted. Tried 5e6/9e6/12e6/17e6: 17e6 brings T251213D to
+  1 same-club pair at gap 87 (< their 98); strong country on Vienna: 15 → 6 compatriot pairs (real 23).
+
 ## go-tournaments.eu registration list (checked 2026-11-28)
 - URL: `https://go-tournaments.eu/registration/reg_spielerliste.php?turnier=<id>`, UTF-8 HTML,
   readable by scripts, but **no `Access-Control-Allow-Origin`**, so the app can't fetch it: save or paste.

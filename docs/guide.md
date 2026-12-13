@@ -19,7 +19,9 @@ highlighted button always shows the next thing to do.
    tick or untick a player to move them in or out (an unticked player starts one point below the group).
    The size is applied when round 1 is paired; after that only the ticks change the group.
    *Advanced settings* holds the system, bottom bar, handicap, komi, overtime, scores for byes and missed rounds,
-   and the placement order (usually MMS → SOS → SOSOS). Every field has a short explanation.
+   the placement order (usually MMS → SOS → SOSOS), whether SOS keeps an opponent's ½ point or rounds it down, and
+   how strongly to keep players from the same club or the same country apart (*strongly* = an opponent up to
+   2 points apart rather than a clubmate / compatriot: good for international tournaments). Every field has a short explanation.
 3. **Players.**
    - Load the EGD player list once: download [`allworld_lp.zip`](https://www.europeangodatabase.eu/EGD/EGD_2_0/downloads/allworld_lp.zip) from europeangodatabase.eu
      (EGD → Download) and choose it. Update it before each tournament.
