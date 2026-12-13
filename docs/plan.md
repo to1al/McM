@@ -21,7 +21,7 @@ Last updated: 2026-12-13 (session 8: Congress validation)
 - Publishing (decided 2026-12-01): **public** GitHub repo, **MIT** licence © 2026 Jaroslav Kotowski, "developed with the
   assistance of Claude (Anthropic)" in About + README + NOTICE; commits rewritten to the GitHub no-reply e-mail before
   the first push; no tournament data and no real people in git (fixtures anonymised); app shared as a Release asset.
-- App file name: `dist/McM.html` (not macmahon.html). Version 0.9.0.
+- App file name: `dist/McM.html` (not macmahon.html). Version 0.9.2 (`MM.version` in core/mm.js).
 - Ordering strength = EGD rating first (`MM.rank.strength`: GoR, else 2100 + 100 × rank value), then rank: seeding,
   bye (lowest score, then lowest strength, fewest byes first), top-group fill.
 - Top group = rank (top bar) + optional size + per-player ticks both ways; fill frozen into ticks at round 1.
@@ -59,13 +59,13 @@ Last updated: 2026-12-13 (session 8: Congress validation)
   Findings in reference.md "Seven more real tournaments". The user asked for, and got (schema 9 → 10, Setup → Advanced):
   `settings.sosHalf` ('down'/'keep'), `settings.avoidClub` / `avoidCountry` ('normal'/'strong'). Tests: sos-avoid.test.js,
   real-tournaments.test.js (½-kept files now exact). Browser + e2e tests pass (Chrome); Setup screenshot checked EN + PL.
-  Made in a separate local copy, merged with v0.9.1 (Start ±) on 2026-12-13; check + e2e pass after the merge. Not yet released.
+  Made in a separate local copy, merged with v0.9.1 (Start ±) on 2026-12-13; check + e2e pass after the merge. Released in v0.9.2.
 - Session 8 (2026-12-13): validated against 7 European Go Congress tournaments (2015/2023/2025, from EGD card pages
   the user saved; `tools/egd-card.js` → private fixtures). Parser: bare `-` = no game; replay: `0-` = no-show (0),
   places may have gaps. Findings in reference.md "European Go Congress tournaments"; tests: congress.test.js.
   The user then asked for, and got: **setting `placeAbsent`** (Setup → Advanced, schema 10 → 11) and **colour
   alternation** (each player the other colour than last game where possible; `colourAlt` weight). Browser + e2e pass.
-  Still open: the SOS virtual-opponent rule for unplayed rounds (differs by program; not found).
+  Still open: the SOS virtual-opponent rule for unplayed rounds (differs by program; not found). Released as v0.9.2.
 - **Known problems:** none failing. EGD forfeit token unverified. Paste-a-table import not built. The user's real
   tournament has many players without rank: their seeding/bye falls back to entry order (they should enter ranks).
 - **Next session: start at** the user's answers; otherwise "Later": table slips, projector mode, OpenGotha import.
