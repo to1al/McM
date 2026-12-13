@@ -117,6 +117,22 @@
   above a 2-point gap (16e6), so up to 2 points apart is accepted. Tried 5e6/9e6/12e6/17e6: 17e6 brings T251213D to
   1 same-club pair at gap 87 (< their 98); strong country on Vienna: 15 → 6 compatriot pairs (real 23).
 
+### European Go Congress tournaments (2026-12-13, `tests/congress.test.js`; EGD card pages → `tools/egd-card.js`)
+- 2015 Liberec (MacMahon 3.x): weekend E150801B; Open as two 5-round "weeks" E150726A + E150803A (same places,
+  numbers = all 10 rounds). 2023 Markkleeberg (MacMahon 3.x): Main T230723B, Rapid T230723C (a bare `-` = no game,
+  0 points; one player line commented out, so places have a gap). 2025 Warsaw (OpenGotha): China Town T250726B,
+  Open T250720G, Rapid T250720H. Nations and Teams Cup T250724A not used (no colours, team scores).
+- Rounds without a game: `0=` ½, `0-` / `-` 0 (our no-show), `0+` a bye worth 1 point.
+- Pairing replay: 0 rematches in all 7; worst MMS gap per round never bigger; total gap 30–70 % of theirs. 2025
+  OpenGotha has slightly fewer same-club / same-country / colour problems (at bigger MMS gaps).
+- OpenGotha 2025: MMS, SOS, SODOS, SOSOS all equal (T250726B, T250720H); standings = MMS **with** absence points
+  (rounded down) > SOS > SODOS, exact. 2015 MacMahon and Vienna T260620E also place by MMS with absence points.
+  2023 MacMahon places by ScoreX = our placement MMS **without** absence points (as T261031D). So placement
+  with/without absence points differs by program/version (no setting yet).
+- SOS differs only for players with rounds without a game (virtual opponent): T250720G players who skipped the first
+  week have SOS 8–32 higher in the file; 2023 late starters differ both ways; 2015 weekend: 3 bye players +1.
+  Rule not found.
+
 ## go-tournaments.eu registration list (checked 2026-11-28)
 - URL: `https://go-tournaments.eu/registration/reg_spielerliste.php?turnier=<id>`, UTF-8 HTML,
   readable by scripts, but **no `Access-Control-Allow-Origin`**, so the app can't fetch it: save or paste.

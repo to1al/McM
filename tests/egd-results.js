@@ -7,11 +7,12 @@ const GAME = /^(\d+)([+\-=])(?:([/!])([bw])(\d*))?$/;
 // Numbers before the games: a trailing '=' means +½ (MacMahon 3.x), '?' is a program's own flag (OpenGotha).
 const NUM = /^(\d+(?:\.\d+)?)([=?]?)$/;
 // A game token that cannot be a number: has a colour, or is a round without a game (0+ 0= 0-).
-const surelyGame = t => /[/!]/.test(t) || /^0[+=-]$/.test(t);
+// A bare '-' = no game that round (MacMahon 3.x 2023 Congress files: not playing / not registered yet).
+const surelyGame = t => /[/!]/.test(t) || /^0[+=-]$/.test(t) || t === '-';
 
 /**
  * players[i]: {place, last, first, rank, country, club, egd, nums:[…], games:[{opp, res, colour, hcp}|null], zero:[res|undefined]}
- *   (opp = opponent place, res '+'|'-'|'=', colour 'b'|'w' = this player's colour, forfeit true for '!'; null game = '0=' / '0+' / '0-',
+ *   (opp = opponent place, res '+'|'-'|'=', colour 'b'|'w' = this player's colour, forfeit true for '!'; null game = '0=' / '0+' / '0-' / '-',
  *   no game: zero[r] holds its result, '+' = a bye counted as a win, '=' = ½ point as MacMahon 3.10 gives)
  * rounds[r]: {pairs:[{black, white, winner:'b'|'w'|null, hcp}], absent:[place]}
  */
@@ -41,7 +42,7 @@ function parse(text) {
       p.nums.push(+n[1] + (n[2] === '=' ? 0.5 : 0));
     }
     for (const t of rest.slice(Math.max(cut, 0))) {
-      const g = t.match(GAME);
+      const g = t === '-' ? ['-', '0', '-'] : t.match(GAME);
       if (!g) throw new Error('bad game token ' + t + ': ' + line);
       if (+g[1] === 0) p.zero[p.games.length] = g[2];
       p.games.push(+g[1] === 0 ? null : { opp: +g[1], res: g[2], colour: g[4] || null, hcp: g[5] ? +g[5] : 0, forfeit: g[3] === '!' });

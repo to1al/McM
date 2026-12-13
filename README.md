@@ -80,6 +80,7 @@ tests/       run.js (runner: loads core/, then *.test.js) + node tests for core/
              egd-results.js (parse EGD results files) · replay.js + metrics.js (our pairing vs a real one)
              real.js (private real files, skipped if absent) · real-tournaments.test.js (7 more real tournaments)
              sos-avoid.test.js (settings: SOS ½ kept/rounded, strong club/country avoidance)
+             congress.test.js (European Go Congress 2015/2023/2025: 7 tournaments, 300–760 players)
              real.js: real tournaments in fixtures/private/ (NOT in git): tests run when present, else skipped
              fixtures/: invented data only (EGD list sample, a registration page, Pairgoth's MacMahon 3.9 sample)
              fixtures/private/: T261031D (MacMahon 3.10), T250111F + T260117M (Dutch Ch.), E140727A (EGC 2014)
@@ -89,6 +90,7 @@ tools/browser-test.js    headless Chrome+Edge test of the saving checklist (run 
 tools/e2e-test.js        headless Chrome+Edge: a whole 5-round tournament through the UI (run after round/results UI changes)
 tools/cdp.js     tiny DevTools-protocol driver used by browser-test.js
 tools/pairing-report.js  table: our pairing vs the real one per round (`node tools/pairing-report.js [file]`)
+tools/egd-card.js saved EGD tournament-card page (.html) → tests/fixtures/private/<TC>.egd.txt
 tools/storage-test.html  M0 browser test for file:// storage (build copies it to dist/)
 NOTICE           third-party credits
 LICENSE          MIT licence

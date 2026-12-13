@@ -1,6 +1,6 @@
 # Plan & status
 
-Last updated: 2026-12-13 (session 7b merged with v0.9.1)
+Last updated: 2026-12-13 (session 8: Congress validation)
 
 ## Decisions (final)
 - **Build our own** zero-install, offline, single-file HTML app (not Pairgoth).
@@ -40,7 +40,7 @@ Last updated: 2026-12-13 (session 7b merged with v0.9.1)
   winners; **Excel** export (`core/xlsx.js`, `ui/export-xlsx.js`; opened in real Excel); print row + player-list print;
   SOS checked on 3 more real tournaments; credits/About/LICENSE; publishing prep (private fixtures, anonymised test
   data, McM.html, start-screen Remove… with backup).
-- Check: 100/100 tests, 0 errors (1 allowed warning: matching.js 320 lines); browser-test + e2e-test pass in Chrome + Edge.
+- Check: 112/112 tests, 0 errors (1 allowed warning: matching.js 320 lines); browser-test + e2e-test pass in Chrome + Edge.
   Without `tests/fixtures/private/` the 8 real-tournament tests are skipped (by design).
 - Session 6: **published (2026-12-08):** public repo https://github.com/to1al/McM, release v0.9.0 with `dist/McM.html`.
   History was rewritten (anonymised, real fixtures removed, no-reply e-mail; local `user.email` set to it).
@@ -59,6 +59,11 @@ Last updated: 2026-12-13 (session 7b merged with v0.9.1)
   `settings.sosHalf` ('down'/'keep'), `settings.avoidClub` / `avoidCountry` ('normal'/'strong'). Tests: sos-avoid.test.js,
   real-tournaments.test.js (½-kept files now exact). Browser + e2e tests pass (Chrome); Setup screenshot checked EN + PL.
   Made in a separate local copy, merged with v0.9.1 (Start ±) on 2026-12-13; check + e2e pass after the merge. Not yet released.
+- Session 8 (2026-12-13): validated against 7 European Go Congress tournaments (2015/2023/2025, from EGD card pages
+  the user saved; `tools/egd-card.js` → private fixtures). Parser: bare `-` = no game; replay: `0-` = no-show (0),
+  places may have gaps. Findings in reference.md "European Go Congress tournaments"; tests: congress.test.js.
+  Possible next steps for the user to decide: setting "placement MMS counts absence points" (OpenGotha / 2015
+  MacMahon style); the SOS virtual-opponent rule for unplayed rounds (not found yet).
 - **Known problems:** none failing. EGD forfeit token unverified. Paste-a-table import not built. The user's real
   tournament has many players without rank: their seeding/bye falls back to entry order (they should enter ranks).
 - **Next session: start at** the user's answers; otherwise "Later": table slips, projector mode, OpenGotha import.

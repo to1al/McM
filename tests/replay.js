@@ -21,7 +21,7 @@ function initialMms2(p) {
 
 /**
  * A real tournament as our state (needs core/ loaded): starting MMS via mmsAdjust (the file has no bars),
- * rounds as played, '0+' as a bye worth 1 point; names, rank, country, club ('XXXX' = none) and PIN from the file.
+ * rounds as played, '0+' as a bye worth 1 point, '0-' / '-' as a no-show (0); names, rank, country, club ('XXXX' = none) and PIN from the file.
  */
 function toState(parsed) {
   const A = (s, n, p) => MM.actions.apply(s, n, p);
@@ -32,13 +32,16 @@ function toState(parsed) {
     const me = s.players[s.players.length - 1];
     me.mmsAdjust = initialMms2(p) / 2 - (MM.rank.parse(me.rank) + 21);
   }
-  const id = place => s.players[place - 1].id;
+  // Places may have gaps (a line commented out in the file): look players up by place.
+  const at = new Map(parsed.players.map((p, i) => [p.place, i])), id = place => s.players[at.get(place)].id;
   // '0+' = a bye counted as a win (OpenGotha, Dutch files): our bye with byeScore2 = 1 point; '0=' stays absent (½).
   if (parsed.players.some(p => p.zero.includes('+'))) s.settings.byeScore2 = 2;
   for (const [ri, r] of parsed.rounds.entries()) {
-    const byes = r.absent.filter(pl => parsed.players[pl - 1].zero[ri] === '+').map(id);
+    const byes = r.absent.filter(pl => parsed.players[at.get(pl)].zero[ri] === '+').map(id);
     s = A(s, 'addRound', { pairs: r.pairs.map(g => [id(g.black), id(g.white), g.hcp]), byes });
     r.pairs.forEach((g, i) => { s = A(s, 'setResult', { round: s.rounds.length, board: i + 1, result: g.winner === 'b' ? 'B' : g.winner === 'w' ? 'W' : 'D' }); });
+    // '0-' / '-' = a round without a game worth 0 points: our no-show (penalised).
+    r.absent.filter(pl => parsed.players[at.get(pl)].zero[ri] === '-').forEach(pl => { s = A(s, 'setNoShow', { round: ri + 1, id: id(pl), on: true }); });
   }
   return s;
 }
